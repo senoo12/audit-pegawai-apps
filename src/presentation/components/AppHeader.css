@@ -1,0 +1,134 @@
+.app-header {
+  --app-header-bg: #062b36;
+  --app-header-fg: #f1f5f9;
+  --app-header-muted: #b6c6cc;
+  --app-header-accent: #4dd4e0;
+  --app-header-field: #0a3a47;
+  --app-header-border: #1b5260;
+
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  padding: 8px clamp(16px, 2.5vw, 36px);
+  background: var(--app-header-bg);
+  color: var(--app-header-fg);
+  box-sizing: border-box;
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.app-header__logo {
+  color: var(--app-header-accent);
+}
+
+.app-header__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-header__crumbs {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-header__crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--app-header-muted);
+  font-size: 0.95rem;
+}
+
+.app-header__crumbs li + li::before {
+  content: '›';
+  margin-right: 6px;
+}
+
+.app-header__crumbs li[aria-current='page'] {
+  color: var(--app-header-fg);
+}
+
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.app-header__search {
+  width: clamp(180px, 22vw, 320px);
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--app-header-border);
+  border-radius: 8px;
+  background: var(--app-header-field);
+  color: var(--app-header-fg);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.app-header__search::placeholder {
+  color: var(--app-header-muted);
+}
+
+.app-header__search:focus {
+  outline: 2px solid var(--app-header-accent);
+  outline-offset: 1px;
+}
+
+.app-header__avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--app-header-accent);
+  color: var(--app-header-bg);
+  font-weight: 700;
+  user-select: none;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .app-header__crumbs {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .app-header__right {
+    margin-left: auto;
+  }
+  .app-header__search {
+    width: 150px;
+  }
+}
+
+/* body (index.css) memakai flex; pembungkus ini memastikan header selebar layar. */
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.app-header__role {
+  padding: 2px 10px;
+  border: 1px solid var(--app-header-border);
+  border-radius: 999px;
+  color: var(--app-header-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}

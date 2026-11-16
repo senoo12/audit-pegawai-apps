@@ -1,0 +1,251 @@
+/* Halaman Tim memakai gaya dasar Annual Plan (.annual-plan, .ap-*). */
+
+.team-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.team-chips {
+  display: inline-flex;
+  align-items: center;
+}
+.team-chips .team-avatar + .team-avatar {
+  margin-left: -8px;
+}
+
+.team-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #dcedf1;
+  color: var(--ap-teal-dark, #084a54);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.team-avatar.is-lead {
+  background: var(--ap-teal, #0b5f6b);
+  color: #fff;
+}
+.team-avatar.is-more {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.team-muted {
+  color: var(--ap-muted, #64748b);
+  font-size: 0.85rem;
+}
+
+/* ---------- Toggle & daftar orang belum punya tim ---------- */
+.ap-kpi__valuerow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ap-teal-dark, #084a54);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ap-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ap-toggle:focus-visible {
+  outline: 2px solid var(--ap-teal, #0b5f6b);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.ap-toggle__track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.16s ease;
+}
+.ap-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+  transition: transform 0.16s ease;
+}
+.ap-toggle[aria-checked='true'] .ap-toggle__track {
+  background: var(--ap-teal, #0b5f6b);
+}
+.ap-toggle[aria-checked='true'] .ap-toggle__thumb {
+  transform: translateX(15px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-toggle__track,
+  .ap-toggle__thumb {
+    transition: none;
+  }
+}
+
+.team-unassigned {
+  margin-bottom: 20px;
+}
+.team-unassigned__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+.team-unassigned__head .ap-card__title {
+  padding: 0;
+  font-size: 1.05rem;
+}
+.team-unassigned__head .team-count {
+  margin-left: 4px;
+  vertical-align: 2px;
+}
+.team-unassigned__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0 20px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+.team-unassigned__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ap-line, #e5e7eb);
+  border-radius: 10px;
+}
+.team-unassigned__item .team-avatar {
+  border-color: transparent;
+  background: #eef7f9;
+}
+.team-unassigned__empty {
+  margin: 0;
+  padding: 4px 20px 12px;
+  color: var(--ap-muted, #64748b);
+  font-size: 0.88rem;
+}
+.team-unassigned__foot {
+  padding-top: 4px;
+}
+
+/* ---------- Form ---------- */
+.modal.team-modal {
+  max-width: 560px;
+}
+
+.team-checklist {
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.team-checklist legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.team-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #dcedf1;
+  color: #084a54;
+  font-size: 0.75rem;
+}
+
+.team-checklist__tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.team-checklist__tools input[type='search'] {
+  flex: 1;
+  margin-top: 0;
+}
+.modal .team-checklist__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.modal .team-checklist__all input,
+.modal .team-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: #0b5f6b;
+  cursor: pointer;
+}
+
+.team-checklist__list {
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 10px;
+}
+
+.modal .team-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.modal .team-check:hover {
+  background: #f8fafc;
+}
+.modal .team-check.is-checked {
+  background: #eef7f9;
+}
+.modal .team-check.is-disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+.team-check__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.team-check__name small {
+  color: var(--ap-muted, #64748b);
+  font-size: 0.75rem;
+}

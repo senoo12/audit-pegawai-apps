@@ -1,0 +1,161 @@
+.docx-trial {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.docx-trial .page-header {
+  margin-bottom: 0;
+}
+
+.docx-trial-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.docx-trial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.docx-trial-badge strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.docx-trial-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.docx-trial-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.docx-trial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.docx-trial-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.docx-trial-frame {
+  height: min(72vh, 760px);
+  min-height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #f8fafc;
+}
+
+.docx-trial-frame > * {
+  height: 100%;
+}
+
+.docx-trial-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.docx-trial-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.85rem;
+}
+
+.docx-trial-note code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #fef3c7;
+}
+
+.docx-trial-error {
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: var(--danger-light);
+  color: var(--danger-hover);
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+}
+
+.docx-trial .dirty-indicator {
+  margin: 0;
+}
+
+.docx-trial .drop-zone {
+  gap: 10px;
+}
+
+.docx-trial .drop-area {
+  min-height: 96px;
+}
+
+.docx-trial .btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.docx-trial-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: docx-trial-spin 0.8s linear infinite;
+}
+
+@keyframes docx-trial-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* SuperDoc membawa style global sendiri; batasi tinggi wrapper agar tidak
+   mendorong layout halaman aplikasi. */
+.docx-trial-frame .superdoc {
+  height: 100%;
+}
+
+.docx-trial-frame .superdoc__layers {
+  height: 100%;
+}
+
+/* Eigenpal memakai halaman bergulir sendiri. */
+.docx-trial-frame .docx-editor-host {
+  height: 100%;
+}

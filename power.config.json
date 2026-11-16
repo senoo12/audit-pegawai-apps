@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "appId": "8a5cace6-4955-415c-ade5-6773545db7e3",
+  "appDisplayName": "Pegawai CRUD",
+  "region": "prod",
+  "appType": "CodeApp",
+  "environmentId": "e7f57502-ae38-e549-8aec-9cf8101fd287",
+  "description": " ",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {},
+  "databaseReferences": {
+    "default.cds": {
+      "dataSources": {
+        "employee": {
+          "entitySetName": "cr123_employee1s",
+          "logicalName": "cr123_employee1",
+          "isHidden": false
+        },
+        "employeeaccount": {
+          "entitySetName": "cr123_employeeaccounts",
+          "logicalName": "cr123_employeeaccount",
+          "isHidden": false
+        },
+        "berkasaudits": {
+          "entitySetName": "cr123_berkasaudits",
+          "logicalName": "cr123_berkasaudit"
+        },
+        "pengaturanaksesberkas": {
+          "entitySetName": "cr123_pengaturanaksesberkases",
+          "logicalName": "cr123_pengaturanaksesberkas",
+          "isHidden": false
+        },
+        "annualplanproyeks": {
+          "entitySetName": "cr123_annualplanproyeks",
+          "logicalName": "cr123_annualplanproyek"
+        },
+        "tims": {
+          "entitySetName": "cr123_tims",
+          "logicalName": "cr123_tim"
+        },
+        "anggotatims": {
+          "entitySetName": "cr123_anggotatims",
+          "logicalName": "cr123_anggotatim"
+        }
+      },
+      "environmentVariableName": ""
+    }
+  }
+}

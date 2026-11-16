@@ -1,0 +1,61 @@
+/* Panel Diagnosa - hanya tampil di DEV */
+.diagnostic-panel {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.diagnostic-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+
+.diagnostic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.diagnostic-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.diagnostic-item label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #666;
+  letter-spacing: 0.5px;
+}
+
+.diagnostic-item code {
+  background: #fff;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.reason-code {
+  background: #ffe0e0 !important;
+  color: #c00;
+  font-weight: 600;
+}
+
+.error-detail {
+  grid-column: 1 / -1;
+}
+
+.error-detail code {
+  background: #fff0f0 !important;
+  border-color: #fcc;
+  color: #a00;
+}

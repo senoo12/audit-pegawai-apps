@@ -1,0 +1,140 @@
+/* DropZone */
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.drop-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.drop-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1.5rem, 3vw, 2.25rem) 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  background: var(--card);
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-area:hover,
+.drop-area:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  outline: none;
+}
+
+.drop-area.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: scale(1.01);
+}
+
+.drop-area.has-file {
+  border-color: var(--success-text);
+  background: var(--success-bg);
+}
+
+.drop-area[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.drop-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+
+.drop-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.drop-area.drag-over .drop-icon,
+.drop-area:hover .drop-icon,
+.drop-area:focus-visible .drop-icon {
+  color: var(--primary);
+}
+
+.drop-area.has-file .drop-icon {
+  color: var(--success-text);
+}
+
+.drop-text {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.drop-text strong {
+  color: var(--text);
+}
+
+.drop-text-sub {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.file-size {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.drop-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.drop-error {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  color: var(--danger);
+  background: var(--danger-light);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.drop-loading {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.drop-footer {
+  display: flex;
+  justify-content: flex-end;
+}
