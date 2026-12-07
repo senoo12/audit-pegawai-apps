@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { AccountRecord } from '../../application/auth/AccountRepository'
 import { isAllowedEmailDomain } from '../../config/authConfig'
-import {
-  ROLE_VALUES,
-  USER_ROLES,
-  roleFromValue,
-  type UserRole,
-} from '../../domain/auth/authTypes'
-import type { Cr123_employee1s } from '../../generated/models/Cr123_employee1sModel'
+import type { AccountReferences } from '../../application/accounts/AccountAdminRepository'
+import { peranEfektifIds } from '../../application/accounts/effectiveRoles'
 import { accountService } from '../../infrastructure/container'
 import './EmployeeAccountsPage.css'
 
@@ -15,17 +10,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const STATUS_ACTIVE = 1
 const STATUS_INACTIVE = 2
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  Admin: 'Admin',
-  Operator: 'Operator',
-  Viewer: 'Viewer',
-}
+const NO_REFERENCES: AccountReferences = { divisi: [], jabatan: [], peran: [], jabatanPeran: [] }
 
 interface AccountForm {
   employeeId: string
   employeeName: string
   email: string
-  role: string
+  divisiNama: string
+  jabatanNama: string
+  peranTambahanId: string
   status: string
 }
 
@@ -33,12 +26,15 @@ const EMPTY_FORM: AccountForm = {
   employeeId: '',
   employeeName: '',
   email: '',
-  role: String(ROLE_VALUES.Operator),
+  divisiNama: '',
+  jabatanNama: '',
+  peranTambahanId: '',
   status: String(STATUS_ACTIVE),
 }
 
 interface FormErrors {
-  employeeId?: string
+  jabatanNama?: string
+  employeeName?: string
   email?: string
 }
 
@@ -46,17 +42,13 @@ function accountLabel(account: AccountRecord): string {
   return account.employeeName?.trim() || account.email || 'akun ini'
 }
 
-interface EmployeeAccountsPageProps {
-  /** Daftar pegawai dari tabel Employee (dipakai untuk pilihan nama & email). */
-  employees: Cr123_employee1s[]
-}
-
 /**
  * Halaman Data Akun: kelola akun login pegawai (tanpa password/hash).
  * Identitas pengguna berasal dari SSO host Power Apps, bukan kredensial lokal.
  */
-export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPageProps) {
+export default function EmployeeAccountsPage() {
   const [accounts, setAccounts] = useState<AccountRecord[]>([])
+  const [refs, setRefs] = useState<AccountReferences>(NO_REFERENCES)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -78,7 +70,12 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
     setLoading(true)
     setError(null)
     try {
-      setAccounts(await accountService.list())
+      const [list, references] = await Promise.all([
+        accountService.list(),
+        accountService.references(),
+      ])
+      setAccounts(list)
+      setRefs(references)
     } catch {
       setError('Gagal memuat data akun. Silakan coba lagi.')
     } finally {
@@ -91,60 +88,26 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
     void load()
   }, [load])
 
-  const sortedEmployees = useMemo(
-    () =>
-      [...employees].sort((x, y) =>
-        (x.cr123_fullname || '').localeCompare(y.cr123_fullname || '', 'id'),
-      ),
-    [employees],
-  )
-
-  // Pegawai yang sudah punya akun (berdasarkan lookup pegawai atau email) tidak
-  // ditawarkan lagi di form Tambah Akun.
-  const takenEmployeeIds = useMemo(
-    () =>
-      new Set(
-        accounts
-          .map((account) => account.employeeId?.toLowerCase())
-          .filter((id): id is string => Boolean(id)),
-      ),
-    [accounts],
-  )
-  const takenEmails = useMemo(
-    () =>
-      new Set(
-        accounts
-          .map((account) => account.email.trim().toLowerCase())
-          .filter(Boolean),
-      ),
-    [accounts],
-  )
-  const employeesWithoutAccount = useMemo(
-    () =>
-      sortedEmployees.filter((employee) => {
-        if (takenEmployeeIds.has(employee.cr123_employee1id.toLowerCase())) return false
-        const email = employee.cr123_emailaddress?.trim().toLowerCase()
-        return !email || !takenEmails.has(email)
-      }),
-    [sortedEmployees, takenEmployeeIds, takenEmails],
-  )
-
-  /** Saat edit, pegawai yang sedang tertaut tetap ditampilkan walau sudah punya akun. */
-  const formEmployees = useMemo(() => {
-    if (!form.employeeId) return employeesWithoutAccount
-    if (employeesWithoutAccount.some((employee) => employee.cr123_employee1id === form.employeeId)) {
-      return employeesWithoutAccount
-    }
-    const current = sortedEmployees.find((employee) => employee.cr123_employee1id === form.employeeId)
-    return current ? [current, ...employeesWithoutAccount] : employeesWithoutAccount
-  }, [employeesWithoutAccount, sortedEmployees, form.employeeId])
-
-  const noAvailableEmployee =
-    sortedEmployees.length > 0 && employeesWithoutAccount.length === 0
+  const lower = (value: string) => value.trim().toLowerCase()
+  const peranNama = useMemo(() => new Map(refs.peran.map((item) => [item.id, item.nama])), [refs.peran])
+  const jabatanSaran = useMemo(() => {
+    const divisi = refs.divisi.find((item) => lower(item.nama) === lower(form.divisiNama))
+    return refs.jabatan.filter((item) => !divisi || item.divisiId === divisi.id)
+  }, [refs.divisi, refs.jabatan, form.divisiNama])
+  /** Peran dari jabatan yang diketik, bila jabatan itu sudah ada dan dipetakan. */
+  const peranDariJabatan = useMemo(() => {
+    const divisi = refs.divisi.find((item) => lower(item.nama) === lower(form.divisiNama))
+    const jabatan = divisi
+      ? refs.jabatan.find(
+          (item) => item.divisiId === divisi.id && lower(item.nama) === lower(form.jabatanNama),
+        )
+      : undefined
+    return peranEfektifIds({ jabatanId: jabatan?.id, links: refs.jabatanPeran })
+      .map((id) => peranNama.get(id))
+      .filter((nama): nama is string => Boolean(nama))
+  }, [form.divisiNama, form.jabatanNama, refs, peranNama])
 
   const activeCount = accounts.filter((account) => account.status === STATUS_ACTIVE).length
-  /** Form Tambah: email akun read-only dan selalu berasal dari pegawai terpilih. */
-  const creating = !editingId
 
   const openCreate = () => {
     setEditingId(null)
@@ -155,13 +118,14 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
   }
 
   const openEdit = (account: AccountRecord) => {
-    const role = roleFromValue(account.role) ?? 'Viewer'
     setEditingId(account.id)
     setForm({
       employeeId: account.employeeId ?? '',
       employeeName: account.employeeName ?? '',
       email: account.email,
-      role: String(ROLE_VALUES[role]),
+      divisiNama: account.divisiNama ?? '',
+      jabatanNama: account.jabatanNama ?? '',
+      peranTambahanId: account.peranTambahanId ?? '',
       status: String(account.status || STATUS_ACTIVE),
     })
     setFormErrors({})
@@ -169,61 +133,28 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
     setFormOpen(true)
   }
 
-  const handleEmployeeChange = (employeeId: string) => {
-    const employee = sortedEmployees.find((item) => item.cr123_employee1id === employeeId)
-    if (!employee) {
-      setForm((prev) => ({
-        ...prev,
-        employeeId: '',
-        employeeName: '',
-        ...(creating ? { email: '' } : {}),
-      }))
-      return
-    }
-    // Email terisi otomatis dari data Employee.
-    setForm((prev) => ({
-      ...prev,
-      employeeId,
-      employeeName: employee.cr123_fullname?.trim() ?? '',
-      email: employee.cr123_emailaddress?.trim() ?? '',
-    }))
-    setFormErrors((prev) => ({ ...prev, email: undefined }))
-  }
-
   const validate = (): boolean => {
     const nextErrors: FormErrors = {}
     const email = form.email.trim()
 
-    const employeeMissing = creating && !form.employeeId
-    if (employeeMissing) {
-      nextErrors.employeeId = 'Pilih pegawai terlebih dahulu.'
+    if (!form.employeeName.trim()) nextErrors.employeeName = 'Nama pegawai wajib diisi.'
+
+    if (form.jabatanNama.trim() && !form.divisiNama.trim()) {
+      nextErrors.jabatanNama = 'Isi divisi terlebih dahulu.'
     }
 
-    if (form.employeeId) {
-      const owner = accounts.find(
-        (account) => account.employeeId?.toLowerCase() === form.employeeId.toLowerCase(),
+    if (!email) {
+      nextErrors.email = 'Email wajib diisi.'
+    } else if (!EMAIL_RE.test(email)) {
+      nextErrors.email = 'Format email tidak valid.'
+    } else if (!isAllowedEmailDomain(email)) {
+      nextErrors.email = 'Domain email tidak diizinkan.'
+    } else {
+      const duplicate = accounts.some(
+        (account) =>
+          account.id !== editingId && account.email.trim().toLowerCase() === email.toLowerCase(),
       )
-      if (owner && owner.id !== editingId) {
-        nextErrors.employeeId = 'Pegawai ini sudah memiliki akun.'
-      }
-    }
-
-    if (!employeeMissing) {
-      if (!email) {
-        nextErrors.email = creating
-          ? 'Email pegawai belum tersedia. Lengkapi email di Data Pegawai.'
-          : 'Email wajib diisi.'
-      } else if (!EMAIL_RE.test(email)) {
-        nextErrors.email = 'Format email tidak valid.'
-      } else if (!isAllowedEmailDomain(email)) {
-        nextErrors.email = 'Domain email tidak diizinkan.'
-      } else {
-        const duplicate = accounts.some(
-          (account) =>
-            account.id !== editingId && account.email.trim().toLowerCase() === email.toLowerCase(),
-        )
-        if (duplicate) nextErrors.email = 'Email ini sudah dipakai akun lain.'
-      }
+      if (duplicate) nextErrors.email = 'Email ini sudah dipakai akun lain.'
     }
 
     setFormErrors(nextErrors)
@@ -241,8 +172,10 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
       const input = {
         email,
         employeeName: form.employeeName.trim() || email,
-        role: Number(form.role),
         status: Number(form.status),
+        divisiNama: form.divisiNama.trim() || null,
+        jabatanNama: form.jabatanNama.trim() || null,
+        peranTambahanId: form.peranTambahanId || null,
         employeeId: form.employeeId || undefined,
       }
 
@@ -271,7 +204,6 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
       await accountService.update(account.id, {
         email: account.email,
         employeeName: account.employeeName ?? '',
-        role: account.role,
         status: next,
         employeeId: account.employeeId,
       })
@@ -322,8 +254,7 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
             type="button"
             className="btn btn-primary"
             onClick={openCreate}
-            disabled={loading || noAvailableEmployee}
-            title={noAvailableEmployee ? 'Semua pegawai sudah memiliki akun' : undefined}
+            disabled={loading}
           >
             + Tambah Akun Pegawai
           </button>
@@ -362,24 +293,34 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
                 <tr>
                   <th>Employee Name</th>
                   <th>Email Address</th>
-                  <th>User Role</th>
+                  <th>Divisi</th>
+                  <th>Jabatan</th>
+                  <th>Peran</th>
                   <th>Account Status</th>
                   <th className="col-actions">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {accounts.map((account) => {
-                  const role = roleFromValue(account.role)
+                  const names = account.roleNames ?? []
                   const active = account.status === STATUS_ACTIVE
                   const busy = togglingId === account.id
                   return (
                     <tr key={account.id}>
                       <td className="col-name">{account.employeeName?.trim() || '—'}</td>
                       <td>{account.email || '—'}</td>
+                      <td>{account.divisiNama || '—'}</td>
+                      <td>{account.jabatanNama || '—'}</td>
                       <td>
-                        <span className="badge role-badge">
-                          {role ? ROLE_LABELS[role] : 'Tidak dikenal'}
-                        </span>
+                        {names.length === 0 ? (
+                          <span className="badge role-badge">Belum ada peran</span>
+                        ) : (
+                          names.map((nama) => (
+                            <span key={nama} className="badge role-badge">
+                              {nama}
+                            </span>
+                          ))
+                        )}
                       </td>
                       <td>
                         <button
@@ -426,37 +367,19 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
           <form className="modal" onSubmit={(event) => void handleSubmit(event)} noValidate>
             <h2>{editingId ? 'Edit Akun Pegawai' : 'Tambah Akun Pegawai'}</h2>
             <p className="modal-sub">
-              {creating
-                ? 'Pilih pegawai; email akun terisi otomatis dan read-only. Tidak ada password yang disimpan.'
-                : 'Email dapat disesuaikan. Tidak ada password yang disimpan.'}
+              Isi nama dan email pegawai. Tidak ada password yang disimpan.
             </p>
             {saveError && <div className="alert alert-error" role="alert">{saveError}</div>}
 
             <label>
-              Nama Pegawai {creating && <span className="required">*</span>}
-              <select
-                value={form.employeeId}
-                onChange={(event) => handleEmployeeChange(event.target.value)}
-              >
-                <option value="">— Pilih pegawai —</option>
-                {form.employeeId &&
-                  !sortedEmployees.some((employee) => employee.cr123_employee1id === form.employeeId) && (
-                    <option value={form.employeeId}>
-                      {form.employeeName || 'Pegawai tidak ditemukan'}
-                    </option>
-                  )}
-                {formEmployees.map((employee) => (
-                  <option key={employee.cr123_employee1id} value={employee.cr123_employee1id}>
-                    {employee.cr123_fullname || 'Tanpa nama'}
-                  </option>
-                ))}
-              </select>
-              {sortedEmployees.length === 0 ? (
-                <span className="hint">Belum ada data pegawai. Tambahkan pegawai terlebih dahulu.</span>
-              ) : noAvailableEmployee && !form.employeeId ? (
-                <span className="hint">Semua pegawai sudah memiliki akun.</span>
-              ) : null}
-              {formErrors.employeeId && <span className="field-error">{formErrors.employeeId}</span>}
+              Nama Pegawai <span className="required">*</span>
+              <input
+                type="text"
+                value={form.employeeName}
+                onChange={(event) => setForm({ ...form, employeeName: event.target.value })}
+                placeholder="Nama lengkap"
+              />
+              {formErrors.employeeName && <span className="field-error">{formErrors.employeeName}</span>}
             </label>
 
             <label>
@@ -465,32 +388,69 @@ export default function EmployeeAccountsPage({ employees }: EmployeeAccountsPage
                 type="email"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                readOnly={creating}
-                placeholder={creating ? 'Pilih pegawai untuk mengisi email' : 'nama@perusahaan.com'}
+                placeholder="nama@asdp.co.id"
               />
-              <span className="hint">
-                {creating
-                  ? 'Email read-only dan terisi otomatis dari pegawai yang dipilih. Perbaiki di Data Pegawai bila perlu.'
-                  : form.employeeId
-                    ? 'Email dari data pegawai, masih bisa diubah.'
-                    : 'Akun tanpa pegawai: isi email manual.'}
-              </span>
+              <span className="hint">Email yang dipakai pegawai untuk login.</span>
               {formErrors.email && <span className="field-error">{formErrors.email}</span>}
             </label>
 
             <div className="accounts-form__row">
               <label>
-                Role <span className="required">*</span>
+                Divisi
+                <input
+                  type="text"
+                  list="accounts-divisi-list"
+                  value={form.divisiNama}
+                  onChange={(event) => setForm({ ...form, divisiNama: event.target.value })}
+                  placeholder="Ketik atau pilih divisi"
+                />
+                <datalist id="accounts-divisi-list">
+                  {refs.divisi.map((item) => (
+                    <option key={item.id} value={item.nama} />
+                  ))}
+                </datalist>
+              </label>
+
+              <label>
+                Jabatan
+                <input
+                  type="text"
+                  list="accounts-jabatan-list"
+                  value={form.jabatanNama}
+                  onChange={(event) => setForm({ ...form, jabatanNama: event.target.value })}
+                  placeholder="Ketik atau pilih jabatan"
+                />
+                <datalist id="accounts-jabatan-list">
+                  {jabatanSaran.map((item) => (
+                    <option key={item.id} value={item.nama} />
+                  ))}
+                </datalist>
+                {formErrors.jabatanNama && <span className="field-error">{formErrors.jabatanNama}</span>}
+              </label>
+            </div>
+
+            <p className="hint">
+              Divisi atau jabatan yang belum ada akan dibuat otomatis saat disimpan. Peran dari jabatan:{' '}
+              {peranDariJabatan.length > 0
+                ? peranDariJabatan.join(', ')
+                : 'belum ada (jabatan baru atau belum dipetakan ke peran)'}
+            </p>
+
+            <div className="accounts-form__row">
+              <label>
+                Peran tambahan
                 <select
-                  value={form.role}
-                  onChange={(event) => setForm({ ...form, role: event.target.value })}
+                  value={form.peranTambahanId}
+                  onChange={(event) => setForm({ ...form, peranTambahanId: event.target.value })}
                 >
-                  {USER_ROLES.map((role) => (
-                    <option key={role} value={String(ROLE_VALUES[role])}>
-                      {ROLE_LABELS[role]}
+                  <option value="">— Tidak ada —</option>
+                  {refs.peran.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nama}
                     </option>
                   ))}
                 </select>
+                <span className="hint">Opsional. Contoh: Superuser.</span>
               </label>
 
               <label>

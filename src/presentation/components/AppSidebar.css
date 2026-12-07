@@ -12,9 +12,9 @@
 
 .app-sidebar {
   position: sticky;
-  top: 64px;
+  top: 70px;
   flex: 0 0 248px;
-  height: calc(100vh - 64px);
+  height: calc(100vh - 70px);
   overflow-y: auto;
   padding: 16px 14px;
   background: #ffffff;

@@ -37,7 +37,7 @@ export default function FileAccessSettingsPage({ onBack }: FileAccessSettingsPag
     setLoading(true)
     setLoadError(null)
     try {
-      // Membuat baris Viewer/Operator dengan nilai awal jika belum ada.
+      // Membuat baris Auditor Pelaksana Audit/Auditor Tata Kelola bila belum ada.
       const rows = await fileAccessService.loadSettings()
       setSettings(rows)
       setSaved(rows)
@@ -81,7 +81,7 @@ export default function FileAccessSettingsPage({ onBack }: FileAccessSettingsPag
       <header className="page-header">
         <div>
           <h1>Pengaturan Akses Berkas</h1>
-          <p className="subtitle">Admin · atur hak simpan dan lihat riwayat berkas per role.</p>
+          <p className="subtitle">Superuser · atur hak simpan dan lihat riwayat berkas per role.</p>
         </div>
         <div className="header-actions">
           <button type="button" className="btn btn-ghost" onClick={onBack} disabled={saving}>Kembali</button>
@@ -110,12 +110,12 @@ export default function FileAccessSettingsPage({ onBack }: FileAccessSettingsPag
               </thead>
               <tbody>
                 <tr>
-                  <td>Admin <span className="docx-trial-badge">terkunci</span></td>
+                  <td>Superuser <span className="docx-trial-badge">terkunci</span></td>
                   <td style={{ textAlign: 'center' }}>
-                    <input type="checkbox" checked disabled aria-label="Admin boleh simpan (terkunci)" />
+                    <input type="checkbox" checked disabled aria-label="Superuser boleh simpan (terkunci)" />
                   </td>
                   <td style={{ textAlign: 'center' }}>
-                    <input type="checkbox" checked disabled aria-label="Admin boleh lihat (terkunci)" />
+                    <input type="checkbox" checked disabled aria-label="Superuser boleh lihat (terkunci)" />
                   </td>
                 </tr>
                 {settings.map((s) => (

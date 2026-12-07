@@ -26,14 +26,14 @@ const EMPTY_FORM: AccountForm = {
   employeeId: '',
   employeeName: '',
   email: '',
-  role: String(ROLE_VALUES.Operator),
+  role: String(ROLE_VALUES['Auditor Tata Kelola']),
   status: '1',
 }
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  Admin: 'Admin',
-  Operator: 'Operator',
-  Viewer: 'Viewer',
+  Superuser: 'Superuser',
+  'Auditor Tata Kelola': 'Auditor Tata Kelola',
+  'Auditor Pelaksana Audit': 'Auditor Pelaksana Audit',
 }
 
 function statusLabel(status: number): string {
@@ -96,7 +96,7 @@ export default function AdminAccountsPage({
   }
 
   const openEdit = (account: AccountRecord) => {
-    const role = roleFromValue(account.role) ?? 'Viewer'
+    const role = roleFromValue(account.role) ?? 'Auditor Tata Kelola'
     setEditingId(account.id)
     setForm({
       employeeId: account.employeeId ?? '',

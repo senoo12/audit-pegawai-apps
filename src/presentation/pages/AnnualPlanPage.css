@@ -9,26 +9,26 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
-  background: #f1f5f9;
-  color: #334155;
+  background: #141836;
+  color: #c6cdea;
 }
 .annual-plan__residual.is-high {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: #3a1426;
+  color: #ff7090;
 }
 .annual-plan__residual.is-medium {
-  background: #fffbeb;
-  color: #b45309;
+  background: #3a2f0b;
+  color: #f5c04a;
 }
 .annual-plan__residual.is-low {
-  background: #ecfdf5;
-  color: #15803d;
+  background: #0b3a2a;
+  color: #35e08c;
 }
 
 .annual-plan__notice {
-  background: #ecfdf5;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: #0b3a2a;
+  color: #35e08c;
+  border: 1px solid #14633f;
 }
 
 .annual-plan__row {
@@ -48,13 +48,13 @@
   gap: 12px;
   margin: 4px 0 8px;
   padding: 12px 14px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed #2a3060;
   border-radius: 10px;
-  background: #f8fafc;
+  background: #141836;
 }
 .annual-plan__computed span {
   display: block;
-  color: #64748b;
+  color: #c6cdea;
   font-size: 0.8rem;
 }
 .annual-plan__computed strong {
@@ -76,34 +76,34 @@
 .annual-plan__import-summary {
   margin: 0 0 12px;
   font-size: 0.9rem;
-  color: #334155;
+  color: #c6cdea;
 }
 
 .annual-plan__import-table {
   max-height: 50vh;
   margin-bottom: 12px;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, #2a3060);
   border-radius: 10px;
 }
 
 .annual-plan__import-table tr.is-bad td {
-  background: #fef2f2;
+  background: #3a1426;
 }
 
 .annual-plan__import .is-ok {
-  color: #15803d;
+  color: #35e08c;
   font-weight: 600;
 }
 
 .annual-plan__import .is-bad {
-  color: #b91c1c;
+  color: #ff7090;
   font-weight: 600;
 }
 
 .annual-plan__errors {
   margin: 0;
   padding-left: 18px;
-  color: #b91c1c;
+  color: #ff7090;
   font-size: 0.82rem;
 }
 
@@ -155,9 +155,9 @@
 .annual-plan__year {
   height: 44px;
   padding: 0 18px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #2a3060;
   border-radius: 10px;
-  background: #fff;
+  background: #1a1f45;
   color: var(--ap-ink);
   font: inherit;
   font-weight: 600;
@@ -165,8 +165,8 @@
   white-space: nowrap;
 }
 .ap-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: #141836;
+  border-color: #2a3060;
 }
 .ap-btn:disabled {
   opacity: 0.55;
@@ -186,7 +186,7 @@
 }
 
 .ap-card {
-  background: #fff;
+  background: #1a1f45;
   border: 1px solid var(--ap-line);
   border-radius: 14px;
 }
@@ -212,7 +212,7 @@
   padding: 20px;
 }
 .ap-kpi__label {
-  color: #475569;
+  color: #c6cdea;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -250,21 +250,21 @@
 }
 .ap-table th {
   padding: 12px 14px;
-  background: #f8fafc;
+  background: #141836;
   border-top: 1px solid var(--ap-line);
   border-bottom: 1px solid var(--ap-line);
-  color: #475569;
+  color: #c6cdea;
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
 }
 .ap-table td {
   padding: 12px 14px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #2a3060;
   vertical-align: middle;
 }
 .ap-table tbody tr:hover td {
-  background: #f8fafc;
+  background: #141836;
 }
 .ap-table .is-num {
   text-align: right;
@@ -336,7 +336,7 @@
   text-decoration: underline;
 }
 .ap-link.is-danger {
-  color: #b91c1c;
+  color: #ff7090;
 }
 
 .ap-foot {
@@ -365,7 +365,7 @@
 .ap-cap__track {
   height: 8px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: #141836;
   overflow: hidden;
 }
 .ap-cap__fill {
@@ -380,8 +380,8 @@
   margin: 4px 20px 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #fff7ed;
-  color: #7c2d12;
+  background: #3a2f0b;
+  color: #f5c04a;
   font-size: 0.85rem;
   line-height: 1.5;
 }

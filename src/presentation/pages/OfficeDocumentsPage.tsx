@@ -88,7 +88,7 @@ export default function OfficeDocumentsPage({ user, onBack }: OfficeDocumentsPag
           <span className="spike-badge">Spike · belum fitur final</span>
           {user && <UserBadge user={user} />}
           <button type="button" className="btn btn-ghost" onClick={onBack}>
-            Kembali ke Data Pegawai
+            Kembali
           </button>
         </div>
       </header>

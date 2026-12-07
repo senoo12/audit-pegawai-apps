@@ -1,0 +1,7 @@
+.bk-jenis { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.bk-jenis--lampiran { background: #272d52; color: #e8ecff; }
+.bk-jenis--output { background: #1f2f6f; color: #9cc4ff; }
+.bk-jenis--bukti { background: #5a3f10; color: #f5c04a; }
+.bk-jenis--ai { background: #3b2a6f; color: #cdb4ff; }
+.bk-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-penugasan { min-width: 320px; }

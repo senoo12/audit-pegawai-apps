@@ -9,6 +9,15 @@ export interface AccountRecord {
   status: number
   employeeName?: string
   employeeId?: string
+  /** Semua peran efektif (nama). Bila ada, menggantikan `role` untuk keputusan login. */
+  roleNames?: string[]
+  divisiId?: string
+  divisiNama?: string
+  jabatanId?: string
+  jabatanNama?: string
+  /** Peran tambahan per pegawai (kolom `asdp_spi_peran_aplikasi`). */
+  peranTambahanId?: string
+  peranTambahanNama?: string
 }
 
 export interface AuthAccountRepository {

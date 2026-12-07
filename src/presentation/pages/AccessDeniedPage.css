@@ -2,8 +2,8 @@
 .diagnostic-panel {
   margin-top: 1.5rem;
   padding: 1rem;
-  background: #f5f5f5;
-  border: 1px solid #ddd;
+  background: #141836;
+  border: 1px solid #2a3060;
   border-radius: 4px;
   font-size: 0.85rem;
 }
@@ -12,7 +12,7 @@
   cursor: pointer;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: #c6cdea;
 }
 
 .diagnostic-grid {
@@ -30,14 +30,14 @@
 .diagnostic-item label {
   font-size: 0.75rem;
   text-transform: uppercase;
-  color: #666;
+  color: #c6cdea;
   letter-spacing: 0.5px;
 }
 
 .diagnostic-item code {
-  background: #fff;
+  background: #1a1f45;
   padding: 0.4rem 0.5rem;
-  border: 1px solid #ccc;
+  border: 1px solid #2a3060;
   border-radius: 3px;
   font-family: 'Monaco', 'Consolas', monospace;
   font-size: 0.8rem;
@@ -45,8 +45,8 @@
 }
 
 .reason-code {
-  background: #ffe0e0 !important;
-  color: #c00;
+  background: #3a1426 !important;
+  color: #ff7090;
   font-weight: 600;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .error-detail code {
-  background: #fff0f0 !important;
-  border-color: #fcc;
-  color: #a00;
+  background: #3a1426 !important;
+  border-color: #7a2a40;
+  color: #ff7090;
 }

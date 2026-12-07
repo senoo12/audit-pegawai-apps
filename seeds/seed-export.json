@@ -1,0 +1,1441 @@
+{
+ "univ": {
+  "status": "Disetujui"
+ },
+ "penugasan": [
+  {
+   "id": "p1",
+   "nama": "Assurance Tata Kelola dan Management TI",
+   "jenis": "Assurance",
+   "auditee": "Divisi Teknologi Informasi",
+   "mulai": "2026-04-09",
+   "selesai": "2026-06-30",
+   "pic": "Kepala Divisi TI",
+   "biaya": 284715000,
+   "linkProsedur": "",
+   "tim": [
+    {
+     "person": "Arief Rahardjo",
+     "role": "Ketua Tim Audit"
+    },
+    {
+     "person": "Cahyo Amali",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Didit Prasetyo",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Dimas Faqih",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Dimas Prameshwara",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Bayu Susilo",
+     "role": "Tim QA"
+    }
+   ],
+   "steps": [
+    {
+     "id": "xxrfj0oc",
+     "phase": "Perencanaan Penugasan Audit",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "x46hn1js",
+     "phase": "Perencanaan Penugasan Audit",
+     "grp": "",
+     "kode": "6.1.10",
+     "nama": "Pembuatan Kerangka Acuan dan Rencana Kerja Audit",
+     "deliv": "Dokumen pre-audit",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-02-13",
+     "mulai": "2026-02-13",
+     "selesai": "2026-02-13",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": true,
+     "kom": [
+      {
+       "tgl": "2026-05-11",
+       "oleh": "SPI Magang",
+       "teks": "Dokumen pre-audit harus mencakup proses kegiatan poin 6.1.1-6.1.11 prosedur asurans: riset topik audit, komunikasi pendahuluan, penentuan tujuan audit, penilaian risiko (RCM), rencana pengambilan sampel, rancangan pengujian pengendalian, pembagian tugas tim, anggaran audit, pengarahan Inspektur, kerangka acuan dan rencana kerja, serta permintaan tanggapan auditee."
+      },
+      {
+       "tgl": "2026-05-20",
+       "oleh": "Dimas Prameshwara",
+       "teks": "Saya isikan untuk rencana due date ya."
+      }
+     ]
+    },
+    {
+     "id": "xe82y14f",
+     "phase": "Perencanaan Penugasan Audit",
+     "grp": "",
+     "kode": "6.1.12",
+     "nama": "Pembuatan SPRINT Pelaksanaan Audit Assurans",
+     "deliv": "Dokumen SPRINT",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-04-09",
+     "mulai": "2026-04-09",
+     "selesai": "2026-04-09",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "Surat Perintah Tugas (SPRINT) telah ditandatangani dan diterbitkan pada 9 April 2026.",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "Disetujui",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xa1wd8xk",
+     "phase": "Perencanaan Penugasan Audit",
+     "grp": "",
+     "kode": "6.1.13",
+     "nama": "Pembuatan Program Audit",
+     "deliv": "Dokumen program audit",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-05-07",
+     "mulai": "2026-04-09",
+     "selesai": "2026-05-30",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "Program audit dan pakta integritas",
+     "noAp": false,
+     "kom": [
+      {
+       "tgl": "2026-05-20",
+       "oleh": "Dimas Prameshwara",
+       "teks": "Beban terlama = wawancara direksi (selesai 06 Mei 2026)"
+      }
+     ]
+    },
+    {
+     "id": "xervkpvg",
+     "phase": "Perencanaan Penugasan Audit",
+     "grp": "",
+     "kode": "6.1.14",
+     "nama": "Penandatanganan Pakta Integritas",
+     "deliv": "Dokumen pakta integritas",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-05-07",
+     "mulai": "",
+     "selesai": "2026-06-02",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "Program audit dan pakta integritas",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xpua753h",
+     "phase": "Pelaksanaan Audit Asurans",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "xzklai4o",
+     "phase": "Pelaksanaan Audit Asurans",
+     "grp": "",
+     "kode": "6.2.1",
+     "nama": "Pelaksanaan Opening Meeting",
+     "deliv": "Dokumentasi kegiatan opening meeting dan daftar hadir",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-05-14",
+     "mulai": "",
+     "selesai": "2026-06-02",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "x9aw7xko",
+     "phase": "Pelaksanaan Audit Asurans",
+     "grp": "",
+     "kode": "6.2.4",
+     "nama": "Pelaksanaan Pengujian",
+     "deliv": "Dokumen kertas kerja audit (KKA)",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-05-21",
+     "mulai": "",
+     "selesai": "2026-06-22",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "Kertas kerja audit (KKA) pengujian kontrol akses dan manajemen perubahan.",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "Disetujui",
+     "apGrp": "",
+     "noAp": false,
+     "kom": [
+      {
+       "tgl": "2026-05-11",
+       "oleh": "SPI Magang",
+       "teks": "Dokumen KKA harus mencakup poin 6.2.2-6.2.7 prosedur asurans: pelaksanaan audit asurans, pengumpulan informasi objek audit, pelaksanaan pengujian, penambahan KKA, pertemuan klarifikasi KKA dengan auditee, dan memastikan program audit dilengkapi KKA."
+      }
+     ]
+    },
+    {
+     "id": "xvokvhqh",
+     "phase": "Pelaksanaan Audit Asurans",
+     "grp": "",
+     "kode": "6.2.9",
+     "nama": "Rekapitulasi Data Hasil Temuan dalam dokumen Daftar Hasil Audit (DHA)",
+     "deliv": "Dokumen daftar hasil audit (DHA)",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-05-28",
+     "mulai": "",
+     "selesai": "2026-06-22",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": [
+      {
+       "tgl": "2026-05-11",
+       "oleh": "SPI Magang",
+       "teks": "Dokumen DHA harus mencakup poin 6.2.8-6.2.13 prosedur asurans: sesi validasi hasil audit (FGD), rekapitulasi temuan dalam DHA, diskusi dengan fungsi terkait di luar manajemen auditee, tanggapan auditee dan rencana tindak lanjut, peninjauan DHA oleh Ka SPI, serta risalah tinjauan DHA."
+      }
+     ]
+    },
+    {
+     "id": "x7vnv5qs",
+     "phase": "Pelaksanaan Audit Asurans",
+     "grp": "",
+     "kode": "6.2.14",
+     "nama": "Pelaksanaan Closing Meeting",
+     "deliv": "Dokumentasi kegiatan closing meeting dan daftar hadir",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-06-05",
+     "mulai": "",
+     "selesai": "2026-06-30",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xwwup687",
+     "phase": "Pelaporan Audit Asurans",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "xfcsgdmy",
+     "phase": "Pelaporan Audit Asurans",
+     "grp": "",
+     "kode": "6.3.1",
+     "nama": "Pembuatan Laporan Hasil Audit (LHA)",
+     "deliv": "Dokumen laporan hasil audit (LHA)",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-06-10",
+     "mulai": "",
+     "selesai": "2026-07-17",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "Laporan hasil audit dan executive summary",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "x1apbktv",
+     "phase": "Pelaporan Audit Asurans",
+     "grp": "",
+     "kode": "6.3.2",
+     "nama": "Pembuatan Executive Summary",
+     "deliv": "Dokumen executive summary",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-06-10",
+     "mulai": "",
+     "selesai": "2026-06-30",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "Laporan hasil audit dan executive summary",
+     "noAp": false,
+     "kom": [
+      {
+       "tgl": "2026-05-11",
+       "oleh": "SPI Magang",
+       "teks": "Dokumen Executive Summary harus mencakup poin 6.3.2-6.3.3 prosedur asurans: pembuatan executive summary serta persetujuan LHA dan executive summary oleh Ka SPI."
+      },
+      {
+       "tgl": "2026-05-20",
+       "oleh": "Dimas Prameshwara",
+       "teks": "Cutoff kontrak berdasarkan E-Proc = 10 Juni 2026"
+      }
+     ]
+    },
+    {
+     "id": "xixius2f",
+     "phase": "Pelaporan Audit Asurans",
+     "grp": "",
+     "kode": "6.3.4",
+     "nama": "Penyampaian LHA & Executive Summary kepada Direktur Utama",
+     "deliv": "Dokumen nota dinas penyampaian laporan Ka SPI ke Dirut",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-06-30",
+     "mulai": "",
+     "selesai": "2026-07-20",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": true,
+     "kom": []
+    },
+    {
+     "id": "xx1dhme1",
+     "phase": "Pelaporan Audit Asurans",
+     "grp": "",
+     "kode": "6.3.5",
+     "nama": "Penyampaian LHA kepada Auditee dan Unit Kerja terkait",
+     "deliv": "Dokumen nota dinas penyampaian laporan ke auditee",
+     "pel": "arief.rahardjo@peris.ai, cahyo.amali@peris.ai, didit.prasetyo@peris.ai, Dimas Faqih SPI, k-dimas.prameshwara@asdp.id",
+     "rencana": "2026-06-30",
+     "mulai": "",
+     "selesai": "2026-07-22",
+     "qa": "Bayu Susilo SPI",
+     "qaOk": true,
+     "qaTgl": "2026-09-01",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": true,
+     "kom": []
+    }
+   ],
+   "pst": "Disetujui"
+  },
+  {
+   "id": "p2",
+   "nama": "Advisory Ekspansi Ekosistem Digital",
+   "jenis": "Advisory",
+   "auditee": "Divisi Pengembangan Bisnis",
+   "mulai": "2026-09-28",
+   "selesai": "2026-11-16",
+   "pic": "Manajer Pengembangan Bisnis",
+   "biaya": null,
+   "linkProsedur": "",
+   "tim": [
+    {
+     "person": "Fevi Rahmawati",
+     "role": "Ketua Tim Audit"
+    },
+    {
+     "person": "Bagus Gelis Pratama Putra",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Dimas Faqih",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Dimas Prameshwara",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Maydar Sujatmoko",
+     "role": "Tim Audit"
+    },
+    {
+     "person": "Rahmadian Martha Stania",
+     "role": "Tim Audit"
+    }
+   ],
+   "steps": [
+    {
+     "id": "xhpqqqg0",
+     "phase": "Perencanaan Jasa Advisory",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "xw41nnok",
+     "phase": "Perencanaan Jasa Advisory",
+     "grp": "Inisiasi Pelaksanaan",
+     "kode": "6.1.1",
+     "nama": "Permohonan Jasa Advisori oleh manajemen senior, pemilik proses, atau komite tertentu",
+     "deliv": "Formulir Permohonan Jasa Advisori",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-09-04",
+     "mulai": "2026-09-04",
+     "selesai": "2026-09-04",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xel33xk3",
+     "phase": "Perencanaan Jasa Advisory",
+     "grp": "Inisiasi Pelaksanaan",
+     "kode": "6.1.2",
+     "nama": "Penyampaian rencana kegiatan advisori kepada unit kerja terkait",
+     "deliv": "Dokumen Kerangka Acuan & Rencana Advisori",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-09-25",
+     "mulai": "2026-09-21",
+     "selesai": "2026-09-25",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "x6y3bpfq",
+     "phase": "Perencanaan Jasa Advisory",
+     "grp": "",
+     "kode": "6.1.4",
+     "nama": "Pembuatan SPRINT Pelaksanaan Advisory",
+     "deliv": "Dokumen SPRINT",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati",
+     "rencana": "2026-09-29",
+     "mulai": "2026-09-28",
+     "selesai": "2026-09-28",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "x4la3353",
+     "phase": "Persiapan Jasa Advisory",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "xcik1nd0",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Kick Off Meeting",
+     "deliv": "Nota Dinas Undangan, Paparan",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati",
+     "rencana": "2026-10-05",
+     "mulai": "2026-09-30",
+     "selesai": "2026-10-02",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xy3w9rcc",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Diskusi penetapan referensi dan kebutuhan data",
+     "deliv": "Risalah diskusi",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-10-09",
+     "mulai": "2026-10-07",
+     "selesai": "2026-10-09",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xq4twnk2",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Permintaan Data",
+     "deliv": "Draft Daftar Data, Persetujuan Daftar Data yang akan diminta, Nota Dinas Permintaan Data, Laporan Progress Penerimaan Data",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-10-16",
+     "mulai": "",
+     "selesai": "2026-10-14",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "Nota dinas permintaan data sudah dikirim ke Divisi Pengembangan Bisnis. Daftar data disetujui; progres penerimaan data terlampir.",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "Menunggu",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xn33cmaq",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Wawancara (Validasi Dokumen)",
+     "deliv": "Risalah, Kertas Kerja Advisori",
+     "pel": "Dimas Faqih SPI, Dimas Prameshwara, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-10-22",
+     "mulai": "",
+     "selesai": "",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xoz9elz2",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Benchmarking",
+     "deliv": "Risalah Pelaksanaan Benchmarking, Paparan, Risalah Rapat Benchmarking",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-10-21",
+     "mulai": "",
+     "selesai": "",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xamc5y46",
+     "phase": "Persiapan Jasa Advisory",
+     "grp": "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya",
+     "kode": "",
+     "nama": "Pembahasan (FGD) dan Validasi Saran",
+     "deliv": "Matriks Analisis Kesenjangan, Nota Dinas Undangan FGD, Paparan FGD, Risalah Rapat FGD, Exit Meeting",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-11-05",
+     "mulai": "",
+     "selesai": "",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "x0bzhii5",
+     "phase": "Pelaksanaan Jasa Advisory oleh Internal SPI",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "x19po9r4",
+     "phase": "Pelaksanaan Jasa Advisory oleh Internal SPI",
+     "grp": "",
+     "kode": "6.3.4",
+     "nama": "Tim Advisori menyusun draft laporan hasil pelaksanaan jasa advisori dengan menggunakan Formulir Laporan Jasa Advisori",
+     "deliv": "Formulir Laporan Jasa Advisory",
+     "pel": "Bagus Gelis Pratama Putra, Dimas Faqih SPI, Dimas Prameshwara, Fevi Rahmawati, Maydar Sujatmoko, Rahmadian Martha Stania",
+     "rencana": "2026-11-12",
+     "mulai": "",
+     "selesai": "",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    },
+    {
+     "id": "xfopzqyp",
+     "phase": "Penyampaian Hasil Pelaksanaan Jasa Advisori",
+     "kode": "",
+     "nama": "",
+     "deliv": "",
+     "isPhase": true
+    },
+    {
+     "id": "xbj65wpk",
+     "phase": "Penyampaian Hasil Pelaksanaan Jasa Advisori",
+     "grp": "",
+     "kode": "6.4.1",
+     "nama": "Kepala SPI menyampaikan laporan hasil pelaksanaan jasa advisori kepada Unit Kerja terkait melalui nota dinas/surat",
+     "deliv": "Dokumen nota dinas penyampaian laporan ke auditee",
+     "pel": "Dimas Faqih SPI",
+     "rencana": "2026-11-16",
+     "mulai": "",
+     "selesai": "",
+     "qa": "",
+     "qaOk": false,
+     "qaTgl": "",
+     "lampiran": "(dilewati: dokumen)",
+     "output": {
+      "ringkasan": "",
+      "files": "(dilewati: dokumen)"
+     },
+     "apprSt": "",
+     "apGrp": "",
+     "noAp": false,
+     "kom": []
+    }
+   ],
+   "pst": "Disetujui"
+  }
+ ],
+ "universe": [
+  {
+   "id": "u1",
+   "nama": "Tata kelola dan manajemen TI",
+   "unit": "Divisi Teknologi Informasi",
+   "kat": "Teknologi",
+   "L": 4,
+   "I": 5,
+   "last": "2026"
+  },
+  {
+   "id": "u2",
+   "nama": "Pengadaan barang dan jasa",
+   "unit": "Divisi Pengadaan",
+   "kat": "Operasional",
+   "L": 4,
+   "I": 4,
+   "last": "2024"
+  },
+  {
+   "id": "u3",
+   "nama": "Pendapatan tiket dan rekonsiliasi",
+   "unit": "Divisi Keuangan",
+   "kat": "Keuangan",
+   "L": 3,
+   "I": 5,
+   "last": "2025"
+  },
+  {
+   "id": "u4",
+   "nama": "Pemeliharaan armada",
+   "unit": "Divisi Teknik",
+   "kat": "Operasional",
+   "L": 3,
+   "I": 4,
+   "last": "2023"
+  },
+  {
+   "id": "u5",
+   "nama": "Ekosistem digital dan kemitraan",
+   "unit": "Divisi Pengembangan Bisnis",
+   "kat": "Strategis",
+   "L": 3,
+   "I": 3,
+   "last": ""
+  },
+  {
+   "id": "u6",
+   "nama": "Manajemen SDM dan penggajian",
+   "unit": "Divisi SDM",
+   "kat": "SDM",
+   "L": 2,
+   "I": 3,
+   "last": "2025"
+  },
+  {
+   "id": "u7",
+   "nama": "Keselamatan operasi",
+   "unit": "Divisi Operasi",
+   "kat": "Kepatuhan",
+   "L": 2,
+   "I": 5,
+   "last": "2024"
+  },
+  {
+   "id": "u8",
+   "nama": "Manajemen aset",
+   "unit": "Divisi Aset",
+   "kat": "Operasional",
+   "L": 3,
+   "I": 3,
+   "last": "2022"
+  }
+ ],
+ "renstra": [
+  {
+   "tahun": 2026,
+   "status": "Disetujui",
+   "items": [
+    {
+     "id": "x2i9tclc",
+     "jenis": "Assurance",
+     "uid": "u1",
+     "judul": "Assurance tata kelola dan manajemen TI",
+     "tw": "TW II",
+     "hari": 60,
+     "pid": "p1"
+    },
+    {
+     "id": "xslelzmq",
+     "jenis": "Assurance",
+     "uid": "u2",
+     "judul": "Assurance proses pengadaan barang dan jasa",
+     "tw": "TW IV",
+     "hari": 50,
+     "pid": ""
+    },
+    {
+     "id": "x5r1j11v",
+     "jenis": "Advisory",
+     "uid": "u5",
+     "judul": "Advisory ekspansi ekosistem digital",
+     "tw": "TW IV",
+     "hari": 40,
+     "pid": "p2"
+    },
+    {
+     "id": "xbiifn5t",
+     "jenis": "Data Analytics",
+     "uid": "u3",
+     "judul": "Continuous audit rekonsiliasi pendapatan tiket",
+     "tw": "TW IV",
+     "hari": 30,
+     "pid": ""
+    }
+   ]
+  },
+  {
+   "tahun": 2027,
+   "status": "Draf",
+   "items": [
+    {
+     "id": "xplg1ny0",
+     "jenis": "Assurance",
+     "uid": "u4",
+     "judul": "Assurance pemeliharaan armada",
+     "tw": "TW I",
+     "hari": 50,
+     "pid": ""
+    },
+    {
+     "id": "xj6qcy79",
+     "jenis": "Assurance",
+     "uid": "u7",
+     "judul": "Assurance kepatuhan keselamatan operasi",
+     "tw": "TW II",
+     "hari": 45,
+     "pid": ""
+    },
+    {
+     "id": "xgn3f653",
+     "jenis": "Investigatif",
+     "uid": "",
+     "judul": "Cadangan audit investigatif berbasis pengaduan",
+     "tw": "TW III",
+     "hari": 30,
+     "pid": ""
+    },
+    {
+     "id": "xc8ylwbp",
+     "jenis": "Data Analytics",
+     "uid": "u3",
+     "judul": "Continuous audit anomali transaksi tiket",
+     "tw": "TW I",
+     "hari": 30,
+     "pid": ""
+    },
+    {
+     "id": "x3ciytiv",
+     "jenis": "Advisory",
+     "uid": "u6",
+     "judul": "Advisory desain proses penggajian",
+     "tw": "TW III",
+     "hari": 25,
+     "pid": ""
+    }
+   ]
+  }
+ ],
+ "temuan": [
+  {
+   "id": "x56xlf7e",
+   "pid": "p1",
+   "kode": "TA-01",
+   "judul": "Reviu hak akses pengguna tidak dilakukan berkala",
+   "kondisi": "6 akun pegawai yang sudah pindah unit dan 2 akun vendor masih aktif.",
+   "kriteria": "Kebijakan keamanan informasi: hak akses direviu minimal tiap triwulan.",
+   "rekom": "Menetapkan prosedur reviu akses triwulanan dan menonaktifkan akun yang tidak berhak.",
+   "risiko": "Tinggi",
+   "pic": "Kepala Divisi TI",
+   "target": "2026-10-31",
+   "status": "Dalam proses",
+   "closed": "",
+   "tl": [
+    {
+     "tgl": "2026-09-15",
+     "oleh": "Auditor Pelaksana Audit",
+     "catatan": "Divisi TI menyusun SOP reviu akses triwulanan. 8 akun sudah dinonaktifkan; SOP masih draf.",
+     "files": "(dilewati: dokumen)"
+    }
+   ]
+  },
+  {
+   "id": "xtgbbeld",
+   "pid": "p1",
+   "kode": "TA-02",
+   "judul": "Perubahan sistem tanpa persetujuan CAB terdokumentasi",
+   "kondisi": "4 dari 12 perubahan produksi tidak memiliki notulen persetujuan Change Advisory Board.",
+   "kriteria": "Prosedur manajemen perubahan TI.",
+   "rekom": "Mewajibkan tiket perubahan yang terhubung dengan persetujuan CAB sebelum rilis.",
+   "risiko": "Sedang",
+   "pic": "Kepala Divisi TI",
+   "target": "2026-12-15",
+   "status": "Menunggu verifikasi",
+   "closed": "",
+   "tl": [
+    {
+     "tgl": "2026-11-19",
+     "oleh": "Auditor Pelaksana Audit",
+     "catatan": "Workflow tiket perubahan kini mewajibkan lampiran notulen CAB. Bukti konfigurasi terlampir.",
+     "files": "(dilewati: dokumen)"
+    }
+   ]
+  },
+  {
+   "id": "xtpiwfpa",
+   "pid": "p1",
+   "kode": "TA-03",
+   "judul": "Rencana pemulihan bencana belum diuji",
+   "kondisi": "DRP terakhir diperbarui 2023 dan belum pernah diuji.",
+   "kriteria": "Kebijakan keberlangsungan layanan TI: uji DRP minimal setahun sekali.",
+   "rekom": "Memperbarui DRP dan melaksanakan uji pemulihan sistem kritikal.",
+   "risiko": "Tinggi",
+   "pic": "Kepala Divisi TI",
+   "target": "2027-01-31",
+   "status": "Open",
+   "closed": "",
+   "tl": []
+  },
+  {
+   "id": "x3ycy59y",
+   "pid": "p1",
+   "kode": "TA-04",
+   "judul": "Inventaris aset TI belum mutakhir",
+   "kondisi": "37 perangkat tidak tercatat di daftar aset.",
+   "kriteria": "Pedoman pengelolaan aset.",
+   "rekom": "Rekonsiliasi daftar aset TI dengan hasil pemindaian jaringan.",
+   "risiko": "Rendah",
+   "pic": "Kepala Divisi TI",
+   "target": "2026-09-30",
+   "status": "Closed",
+   "closed": "2026-09-24",
+   "tl": [
+    {
+     "tgl": "2026-09-20",
+     "oleh": "Auditor Pelaksana Audit",
+     "catatan": "Daftar aset sudah direkonsiliasi dan diperbarui.",
+     "files": "(dilewati: dokumen)"
+    }
+   ]
+  }
+ ],
+ "approvals": [
+  {
+   "id": "x2i1f6qk",
+   "kind": "Renstra Tahunan",
+   "ref": {
+    "tahun": 2026
+   },
+   "judul": "Renstra Tahunan 2026",
+   "diajukan": "2026-01-15",
+   "oleh": "Auditor Tata Kelola",
+   "steps": [
+    "Kepala SPI"
+   ],
+   "level": 1,
+   "status": "Disetujui",
+   "log": [
+    {
+     "tgl": "2026-01-15",
+     "oleh": "Auditor Tata Kelola",
+     "aksi": "Diajukan",
+     "catatan": ""
+    },
+    {
+     "tgl": "2026-01-20",
+     "oleh": "Kepala SPI",
+     "aksi": "Disetujui",
+     "catatan": "Sesuai prioritas risiko audit universe."
+    }
+   ]
+  },
+  {
+   "id": "xjcckz6j",
+   "kind": "Output langkah",
+   "ref": {
+    "pid": "p1",
+    "sid": "xe82y14f"
+   },
+   "judul": "6.1.12 Pembuatan SPRINT Pelaksanaan Audit Assurans",
+   "diajukan": "2026-04-09",
+   "oleh": "Auditor Pelaksana Audit",
+   "steps": [
+    "Kepala SPI"
+   ],
+   "level": 1,
+   "status": "Disetujui",
+   "log": [
+    {
+     "tgl": "2026-04-09",
+     "oleh": "Auditor Pelaksana Audit",
+     "aksi": "Diajukan",
+     "catatan": ""
+    },
+    {
+     "tgl": "2026-04-09",
+     "oleh": "Kepala SPI",
+     "aksi": "Disetujui",
+     "catatan": ""
+    }
+   ]
+  },
+  {
+   "id": "xu7yrkl4",
+   "kind": "Output langkah",
+   "ref": {
+    "pid": "p1",
+    "sid": "x9aw7xko"
+   },
+   "judul": "6.2.4 Pelaksanaan Pengujian",
+   "diajukan": "2026-06-22",
+   "oleh": "Auditor Pelaksana Audit",
+   "steps": [
+    "Kepala SPI"
+   ],
+   "level": 1,
+   "status": "Disetujui",
+   "log": [
+    {
+     "tgl": "2026-06-22",
+     "oleh": "Auditor Pelaksana Audit",
+     "aksi": "Diajukan",
+     "catatan": "KKA final setelah reviu ketua tim."
+    },
+    {
+     "tgl": "2026-06-23",
+     "oleh": "Kepala SPI",
+     "aksi": "Disetujui",
+     "catatan": ""
+    }
+   ]
+  },
+  {
+   "id": "x56el64x",
+   "kind": "Output langkah",
+   "ref": {
+    "pid": "p2",
+    "sid": "xq4twnk2"
+   },
+   "judul": "Permintaan Data",
+   "diajukan": "2026-10-14",
+   "oleh": "Auditor Pelaksana Audit",
+   "steps": [
+    "Kepala SPI"
+   ],
+   "level": 0,
+   "status": "Menunggu",
+   "log": [
+    {
+     "tgl": "2026-10-14",
+     "oleh": "Auditor Pelaksana Audit",
+     "aksi": "Diajukan",
+     "catatan": "Mohon persetujuan daftar data dan progres penerimaan."
+    }
+   ]
+  },
+  {
+   "id": "x03oxl4r",
+   "kind": "Tindak lanjut temuan",
+   "ref": {
+    "tid": "xtgbbeld"
+   },
+   "judul": "TA-02 Perubahan sistem tanpa persetujuan CAB terdokumentasi",
+   "diajukan": "2026-11-21",
+   "oleh": "Auditor Pelaksana Audit",
+   "steps": [
+    "Auditor Pelaksana Audit",
+    "Kepala SPI"
+   ],
+   "level": 0,
+   "status": "Menunggu",
+   "log": [
+    {
+     "tgl": "2026-11-21",
+     "oleh": "Auditor Pelaksana Audit",
+     "aksi": "Diajukan",
+     "catatan": ""
+    }
+   ]
+  }
+ ],
+ "flows": {
+  "Penugasan": [
+   "Kepala SPI"
+  ],
+  "Audit Universe": [
+   "Kepala SPI"
+  ],
+  "Renstra Tahunan": [
+   "Kepala SPI"
+  ],
+  "Output langkah": [
+   "Kepala SPI"
+  ],
+  "Tindak lanjut temuan": [
+   "Auditor Pelaksana Audit",
+   "Kepala SPI"
+  ]
+ },
+ "genlog": [],
+ "cfg": {
+  "rev": 4,
+  "versi": 1,
+  "roles": [
+   "Auditor Tata Kelola",
+   "Auditor Pelaksana Audit",
+   "Kepala SPI",
+   "Superuser"
+  ],
+  "akses": {
+   "Auditor Tata Kelola": {
+    "beranda": "lihat",
+    "renstra": "edit",
+    "universe": "edit",
+    "penugasan": "edit",
+    "temuan": "edit",
+    "berkas": "edit",
+    "persetujuan": "edit",
+    "alur": "",
+    "prosedur": "",
+    "ai": "edit"
+   },
+   "Auditor Pelaksana Audit": {
+    "beranda": "lihat",
+    "renstra": "",
+    "universe": "",
+    "penugasan": "edit",
+    "temuan": "edit",
+    "berkas": "edit",
+    "persetujuan": "edit",
+    "alur": "",
+    "prosedur": "",
+    "ai": "edit"
+   },
+   "Kepala SPI": {
+    "beranda": "lihat",
+    "renstra": "",
+    "universe": "",
+    "penugasan": "edit",
+    "temuan": "lihat",
+    "berkas": "lihat",
+    "persetujuan": "edit",
+    "alur": "edit",
+    "prosedur": "",
+    "ai": ""
+   }
+  },
+  "pegawai": [
+   "Arief Rahardjo",
+   "Cahyo Amali",
+   "Didit Prasetyo",
+   "Dimas Faqih",
+   "Dimas Prameshwara",
+   "Bagus Gelis Pratama Putra",
+   "Fevi Rahmawati",
+   "Maydar Sujatmoko",
+   "Rahmadian Martha Stania",
+   "Bayu Susilo"
+  ],
+  "peranTim": [
+   "Ketua Tim Audit",
+   "Tim Audit",
+   "Inspektur Operasional Audit",
+   "Tim QA"
+  ],
+  "tpl": {
+   "Assurance": [
+    [
+     "Perencanaan Penugasan Audit",
+     [
+      [
+       "6.1.10",
+       "Pembuatan Kerangka Acuan dan Rencana Kerja Audit",
+       "Dokumen pre-audit",
+       "",
+       "",
+       1
+      ],
+      [
+       "6.1.12",
+       "Pembuatan SPRINT Pelaksanaan Audit Assurans",
+       "Dokumen SPRINT"
+      ],
+      [
+       "6.1.13",
+       "Pembuatan Program Audit",
+       "Dokumen program audit",
+       "",
+       "Program audit dan pakta integritas"
+      ],
+      [
+       "6.1.14",
+       "Penandatanganan Pakta Integritas",
+       "Dokumen pakta integritas",
+       "",
+       "Program audit dan pakta integritas"
+      ]
+     ]
+    ],
+    [
+     "Pelaksanaan Audit Asurans",
+     [
+      [
+       "6.2.1",
+       "Pelaksanaan Opening Meeting",
+       "Dokumentasi kegiatan opening meeting dan daftar hadir"
+      ],
+      [
+       "6.2.4",
+       "Pelaksanaan Pengujian",
+       "Dokumen kertas kerja audit (KKA)"
+      ],
+      [
+       "6.2.9",
+       "Rekapitulasi Data Hasil Temuan dalam dokumen Daftar Hasil Audit (DHA)",
+       "Dokumen daftar hasil audit (DHA)"
+      ],
+      [
+       "6.2.14",
+       "Pelaksanaan Closing Meeting",
+       "Dokumentasi kegiatan closing meeting dan daftar hadir"
+      ]
+     ]
+    ],
+    [
+     "Pelaporan Audit Asurans",
+     [
+      [
+       "6.3.1",
+       "Pembuatan Laporan Hasil Audit (LHA)",
+       "Dokumen laporan hasil audit (LHA)",
+       "",
+       "Laporan hasil audit dan executive summary"
+      ],
+      [
+       "6.3.2",
+       "Pembuatan Executive Summary",
+       "Dokumen executive summary",
+       "",
+       "Laporan hasil audit dan executive summary"
+      ],
+      [
+       "6.3.4",
+       "Penyampaian LHA & Executive Summary kepada Direktur Utama",
+       "Dokumen nota dinas penyampaian laporan Ka SPI ke Dirut",
+       "",
+       "",
+       1
+      ],
+      [
+       "6.3.5",
+       "Penyampaian LHA kepada Auditee dan Unit Kerja terkait",
+       "Dokumen nota dinas penyampaian laporan ke auditee",
+       "",
+       "",
+       1
+      ]
+     ]
+    ]
+   ],
+   "Advisory": [
+    [
+     "Perencanaan Jasa Advisory",
+     [
+      [
+       "6.1.1",
+       "Permohonan Jasa Advisori oleh manajemen senior, pemilik proses, atau komite tertentu",
+       "Formulir Permohonan Jasa Advisori",
+       "Inisiasi Pelaksanaan"
+      ],
+      [
+       "6.1.2",
+       "Penyampaian rencana kegiatan advisori kepada unit kerja terkait",
+       "Dokumen Kerangka Acuan & Rencana Advisori",
+       "Inisiasi Pelaksanaan"
+      ],
+      [
+       "6.1.4",
+       "Pembuatan SPRINT Pelaksanaan Advisory",
+       "Dokumen SPRINT"
+      ]
+     ]
+    ],
+    [
+     "Persiapan Jasa Advisory",
+     [
+      [
+       "",
+       "Kick Off Meeting",
+       "Nota Dinas Undangan, Paparan",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ],
+      [
+       "",
+       "Diskusi penetapan referensi dan kebutuhan data",
+       "Risalah diskusi",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ],
+      [
+       "",
+       "Permintaan Data",
+       "Draft Daftar Data, Persetujuan Daftar Data yang akan diminta, Nota Dinas Permintaan Data, Laporan Progress Penerimaan Data",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ],
+      [
+       "",
+       "Wawancara (Validasi Dokumen)",
+       "Risalah, Kertas Kerja Advisori",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ],
+      [
+       "",
+       "Benchmarking",
+       "Risalah Pelaksanaan Benchmarking, Paparan, Risalah Rapat Benchmarking",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ],
+      [
+       "",
+       "Pembahasan (FGD) dan Validasi Saran",
+       "Matriks Analisis Kesenjangan, Nota Dinas Undangan FGD, Paparan FGD, Risalah Rapat FGD, Exit Meeting",
+       "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+      ]
+     ]
+    ],
+    [
+     "Pelaksanaan Jasa Advisory oleh Internal SPI",
+     [
+      [
+       "6.3.4",
+       "Tim Advisori menyusun draft laporan hasil pelaksanaan jasa advisori dengan menggunakan Formulir Laporan Jasa Advisori",
+       "Formulir Laporan Jasa Advisory"
+      ]
+     ]
+    ],
+    [
+     "Penyampaian Hasil Pelaksanaan Jasa Advisori",
+     [
+      [
+       "6.4.1",
+       "Kepala SPI menyampaikan laporan hasil pelaksanaan jasa advisori kepada Unit Kerja terkait melalui nota dinas/surat",
+       "Dokumen nota dinas penyampaian laporan ke auditee"
+      ]
+     ]
+    ]
+   ],
+   "Investigatif": [
+    [
+     "Perencanaan",
+     [
+      [
+       "6.1.1",
+       "Penerimaan dan penelaahan pengaduan",
+       "Lembar telaah pengaduan"
+      ],
+      [
+       "6.1.5",
+       "Pembuatan SPRINT Audit Investigatif",
+       "Dokumen SPRINT"
+      ]
+     ]
+    ],
+    [
+     "Pelaksanaan",
+     [
+      [
+       "6.2.1",
+       "Pengumpulan bukti dan wawancara",
+       "Kertas kerja investigasi"
+      ]
+     ]
+    ],
+    [
+     "Pelaporan",
+     [
+      [
+       "6.3.1",
+       "Pembuatan laporan hasil audit investigatif",
+       "Laporan investigatif"
+      ]
+     ]
+    ]
+   ]
+  },
+  "final": {
+   "Assurance": "6.3.4",
+   "Advisory": "6.4.1",
+   "Investigatif": "6.3.1"
+  },
+  "log": [
+   {
+    "tgl": "2026-11-27",
+    "oleh": "Sistem",
+    "ubah": "Konfigurasi awal: Prosedur Audit Asurans A.GRC.3.2.03-ZA rev. 06 dan templat Advisory/Investigatif."
+   }
+  ]
+ }
+}

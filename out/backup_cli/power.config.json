@@ -1,0 +1,162 @@
+{
+  "version": "1.0",
+  "appId": "8a5cace6-4955-415c-ade5-6773545db7e3",
+  "appDisplayName": "Pegawai CRUD",
+  "region": "dev",
+  "appType": "CodeApp",
+  "environmentId": "e7f57502-ae38-e549-8aec-9cf8101fd287",
+  "description": " ",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {},
+  "databaseReferences": {
+    "default.cds": {
+      "dataSources": {
+        "employee": {
+          "entitySetName": "cr123_employee1s",
+          "logicalName": "cr123_employee1",
+          "isHidden": false
+        },
+        "employeeaccount": {
+          "entitySetName": "cr123_employeeaccounts",
+          "logicalName": "cr123_employeeaccount",
+          "isHidden": false
+        },
+        "berkasaudits": {
+          "entitySetName": "cr123_berkasaudits",
+          "logicalName": "cr123_berkasaudit"
+        },
+        "pengaturanaksesberkas": {
+          "entitySetName": "cr123_pengaturanaksesberkases",
+          "logicalName": "cr123_pengaturanaksesberkas",
+          "isHidden": false
+        },
+        "annualplanproyeks": {
+          "entitySetName": "cr123_annualplanproyeks",
+          "logicalName": "cr123_annualplanproyek"
+        },
+        "tims": {
+          "entitySetName": "cr123_tims",
+          "logicalName": "cr123_tim"
+        },
+        "anggotatims": {
+          "entitySetName": "cr123_anggotatims",
+          "logicalName": "cr123_anggotatim"
+        },
+        "peran": {
+          "entitySetName": "asdp_spi_perans",
+          "logicalName": "asdp_spi_peran",
+          "isHidden": false
+        },
+        "pegawai": {
+          "entitySetName": "asdp_spi_pegawais",
+          "logicalName": "asdp_spi_pegawai",
+          "isHidden": false
+        },
+        "aksesperan": {
+          "entitySetName": "asdp_spi_akses_perans",
+          "logicalName": "asdp_spi_akses_peran",
+          "isHidden": false
+        },
+        "templatfase": {
+          "entitySetName": "asdp_spi_templat_fases",
+          "logicalName": "asdp_spi_templat_fase",
+          "isHidden": false
+        },
+        "templatlangkah": {
+          "entitySetName": "asdp_spi_templat_langkahs",
+          "logicalName": "asdp_spi_templat_langkah",
+          "isHidden": false
+        },
+        "versiaudituniverse": {
+          "entitySetName": "asdp_spi_universe_versis",
+          "logicalName": "asdp_spi_universe_versi",
+          "isHidden": false
+        },
+        "objekaudituniverse": {
+          "entitySetName": "asdp_spi_audit_universes",
+          "logicalName": "asdp_spi_audit_universe",
+          "isHidden": false
+        },
+        "renstra": {
+          "entitySetName": "asdp_spi_renstras",
+          "logicalName": "asdp_spi_renstra",
+          "isHidden": false
+        },
+        "itemrenstra": {
+          "entitySetName": "asdp_spi_renstra_items",
+          "logicalName": "asdp_spi_renstra_item",
+          "isHidden": false
+        },
+        "penugasan": {
+          "entitySetName": "asdp_spi_penugasans",
+          "logicalName": "asdp_spi_penugasan",
+          "isHidden": false
+        },
+        "anggotatimpenugasan": {
+          "entitySetName": "asdp_spi_tim_penugasans",
+          "logicalName": "asdp_spi_tim_penugasan",
+          "isHidden": false
+        },
+        "langkahpenugasan": {
+          "entitySetName": "asdp_spi_langkahs",
+          "logicalName": "asdp_spi_langkah",
+          "isHidden": false
+        },
+        "komentarlangkah": {
+          "entitySetName": "asdp_spi_komentars",
+          "logicalName": "asdp_spi_komentar",
+          "isHidden": false
+        },
+        "temuan": {
+          "entitySetName": "asdp_spi_temuans",
+          "logicalName": "asdp_spi_temuan",
+          "isHidden": false
+        },
+        "tindaklanjut": {
+          "entitySetName": "asdp_spi_tindak_lanjuts",
+          "logicalName": "asdp_spi_tindak_lanjut",
+          "isHidden": false
+        },
+        "persetujuan": {
+          "entitySetName": "asdp_spi_persetujuans",
+          "logicalName": "asdp_spi_persetujuan",
+          "isHidden": false
+        },
+        "tahappersetujuan": {
+          "entitySetName": "asdp_spi_persetujuan_tahaps",
+          "logicalName": "asdp_spi_persetujuan_tahap",
+          "isHidden": false
+        },
+        "perantim": {
+          "entitySetName": "asdp_spi_peran_tims",
+          "logicalName": "asdp_spi_peran_tim",
+          "isHidden": false
+        },
+        "alurtahap": {
+          "entitySetName": "asdp_spi_alur_tahaps",
+          "logicalName": "asdp_spi_alur_tahap",
+          "isHidden": false
+        },
+        "berkas": {
+          "entitySetName": "asdp_spi_berkases",
+          "logicalName": "asdp_spi_berkas",
+          "isHidden": false
+        },
+        "riwayatpersetujuan": {
+          "entitySetName": "asdp_spi_persetujuan_logs",
+          "logicalName": "asdp_spi_persetujuan_log",
+          "isHidden": false
+        },
+        "loggenerateai": {
+          "entitySetName": "asdp_spi_log_ais",
+          "logicalName": "asdp_spi_log_ai",
+          "isHidden": false
+        }
+      },
+      "environmentVariableName": ""
+    }
+  }
+}

@@ -18,12 +18,12 @@ export const DENY_ALL: FilePermissionFlags = { canSave: false, canView: false }
 export const ALLOW_ALL: FilePermissionFlags = { canSave: true, canView: true }
 
 /** Role yang aturannya disimpan di tabel. Admin selalu penuh, tidak disimpan. */
-export const CONFIGURABLE_ROLES = ['Viewer', 'Operator'] as const satisfies readonly UserRole[]
+export const CONFIGURABLE_ROLES = ['Auditor Pelaksana Audit', 'Auditor Tata Kelola'] as const satisfies readonly UserRole[]
 export type ConfigurableRole = (typeof CONFIGURABLE_ROLES)[number]
 
 export const DEFAULT_PERMISSIONS: Record<ConfigurableRole, FilePermissionFlags> = {
-  Viewer: { canView: true, canSave: false },
-  Operator: { canView: true, canSave: true },
+  'Auditor Pelaksana Audit': { canView: true, canSave: false },
+  'Auditor Tata Kelola': { canView: true, canSave: true },
 }
 
 export interface RoleSetting extends FilePermissionFlags {
@@ -54,7 +54,7 @@ export class FileAccessService {
    * nilai kosong, atau pembacaan gagal → ditolak (fail closed).
    */
   async getPermissions(role: UserRole): Promise<FilePermissionFlags> {
-    if (role === 'Admin') return ALLOW_ALL
+    if (role === 'Superuser') return ALLOW_ALL
     try {
       const row = findRow(await this.repo.list(), role)
       if (!row) return DENY_ALL

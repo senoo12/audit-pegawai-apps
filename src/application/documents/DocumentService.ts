@@ -279,7 +279,7 @@ function columnIndexToLetter(index: number): string {
   return result
 }
 
-/** Menu Dokumen hanya untuk Admin dan Operator. */
+/** Menu Dokumen hanya untuk Superuser dan Auditor Tata Kelola. */
 export function canAccessDocuments(role: UserRole): boolean {
-  return role === 'Admin' || role === 'Operator'
+  return role === 'Superuser' || role === 'Auditor Tata Kelola'
 }

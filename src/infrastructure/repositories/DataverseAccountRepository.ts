@@ -1,4 +1,8 @@
-import type { AccountInput, AccountAdminRepository } from '../../application/accounts/AccountAdminRepository'
+import type {
+  AccountInput,
+  AccountAdminRepository,
+  AccountReferences,
+} from '../../application/accounts/AccountAdminRepository'
 import type { AccountRecord, AuthAccountRepository } from '../../application/auth/AccountRepository'
 import { normalizeEmail } from '../../config/authConfig'
 import type {
@@ -37,7 +41,7 @@ function toWritePayload(input: AccountInput) {
   return {
     cr123_emailaddress: normalizeEmail(input.email),
     cr123_employeename: input.employeeName.trim() || normalizeEmail(input.email),
-    cr123_userrole: String(input.role) as unknown as Cr123_employeeaccountscr123_userrole,
+    cr123_userrole: String(input.role ?? 0) as unknown as Cr123_employeeaccountscr123_userrole,
     cr123_accountstatus: String(
       input.status,
     ) as unknown as Cr123_employeeaccountscr123_accountstatus,
@@ -82,6 +86,11 @@ export class DataverseAccountRepository
       orderBy: ['cr123_employeename asc'],
     })
     return (result.data ?? []).map(toRecord)
+  }
+
+  /** Repository lama tidak punya divisi/jabatan; daftar pilihan kosong. */
+  async references(): Promise<AccountReferences> {
+    return { divisi: [], jabatan: [], peran: [], jabatanPeran: [] }
   }
 
   async create(input: AccountInput): Promise<void> {

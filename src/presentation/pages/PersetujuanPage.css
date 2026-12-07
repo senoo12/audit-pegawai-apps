@@ -1,0 +1,39 @@
+.ps-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+.ps-tab {
+  padding: 12px 18px;
+  background: #151a3c;
+  color: #c6cdea;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ps-tab.is-active { background: #0f2f45; border-color: #4dc6f0; color: #5ad0f5; font-weight: 600; }
+.ps-tab__count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #0f2f45;
+  color: #5ad0f5;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ps-status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.ps-status--ok { background: #0b5a3a; color: #35e08c; }
+.ps-status--menunggu { background: #5a3f10; color: #f5c04a; }
+.ps-status--tolak { background: #681d38; color: #ffb1bd; }
+
+.ps-modal { max-width: 640px; display: grid; gap: 12px; background: #1a1f45; border: 1px solid #2a3060; border-radius: 20px; color: #fff; }
+.ps-modal__head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.ps-modal h2 { margin: 0 0 4px; font-size: 22px; }
+.ps-modal h3 { margin: 6px 0 0; font-size: 16px; }
+.ps-tahap, .ps-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ps-tahap li { display: flex; align-items: center; gap: 10px; color: #c6cdea; }
+.ps-tahap__no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #272d52; font-size: 13px; font-weight: 700; }
+.ps-tahap li.is-done .ps-tahap__no { background: #0b5a3a; color: #35e08c; }
+.ps-tahap li.is-aktif { color: #f5c04a; }
+.ps-tahap li.is-aktif .ps-tahap__no { background: #5a3f10; color: #f5c04a; }
+.ps-log li { color: #e8ecff; }
+.ps-log small { color: #c6cdea; }

@@ -1,5 +1,9 @@
 import type { AccountRecord } from '../auth/AccountRepository'
-import type { AccountAdminRepository, AccountInput } from './AccountAdminRepository'
+import type {
+  AccountAdminRepository,
+  AccountInput,
+  AccountReferences,
+} from './AccountAdminRepository'
 
 /** Operasi kelola Akun untuk Admin. Tidak ada password di alur ini. */
 export class AccountService {
@@ -11,6 +15,10 @@ export class AccountService {
 
   list(): Promise<AccountRecord[]> {
     return this.accounts.list()
+  }
+
+  references(): Promise<AccountReferences> {
+    return this.accounts.references()
   }
 
   create(input: AccountInput): Promise<void> {

@@ -1,0 +1,186 @@
+.renstra-page {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: calc(100vh - 70px);
+  padding: 28px clamp(16px, 3vw, 72px) 48px;
+  background: #101431;
+  color: #fff;
+  box-sizing: border-box;
+}
+.renstra-head h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; font-weight: 700; color: #fff; }
+.renstra-head p { margin: 0; color: #c6cdea; font-size: 14px; }
+
+.renstra-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+.renstra-bar p { margin: 0; color: #c6cdea; font-size: 14px; }
+
+.renstra-new {
+  padding: 12px 18px;
+  background: #5bc8e8;
+  color: #08243a;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.renstra-new:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.renstra-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.renstra-form input {
+  width: 110px;
+  padding: 8px 10px;
+  background: #1b2040;
+  color: #fff;
+  border: 1px solid #3a4070;
+  border-radius: 8px;
+  font: inherit;
+}
+.renstra-btn {
+  padding: 7px 14px;
+  background: transparent;
+  color: #5ad0f5;
+  border: 1px solid #4dc6f0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.renstra-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.renstra-alert {
+  padding: 10px 14px;
+  border: 1px solid #d94a6a;
+  border-radius: 10px;
+  background: #3a1426;
+  color: #ffb3c4;
+  font-size: 14px;
+}
+
+.renstra-proc {
+  padding: 18px 20px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+}
+.renstra-proc h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.renstra-proc > p { margin: 4px 0 12px; color: #c6cdea; font-size: 14px; }
+.renstra-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; }
+.renstra-arrow { align-self: center; color: #c6cdea; font-size: 14px; }
+
+.renstra-step {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 170px;
+  max-width: 260px;
+  padding: 12px 16px;
+  border: 2px solid;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+.renstra-step strong { font-size: 16px; }
+.renstra-step--draf { background: #3b4157; border-color: #8a93ad; }
+.renstra-step--ajukan { background: #7a5a0c; border-color: #f2c230; }
+.renstra-step--tahap { background: #1f4f98; border-color: #4d94ff; }
+.renstra-step--ok { background: #0a6a3a; border-color: #14e07d; }
+
+.renstra-reject { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; }
+.renstra-reject__box {
+  padding: 10px 16px;
+  background: #a30026;
+  border: 2px dashed #ff3d5f;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.renstra-reject__text { max-width: 600px; color: #c6cdea; font-size: 14px; }
+.renstra-after { margin: 12px 0 0; color: #c6cdea; font-size: 14px; }
+
+.renstra-table {
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.renstra-table table { width: 100%; min-width: 0; table-layout: auto; border-collapse: collapse; }
+.renstra-table thead tr { background: transparent; box-shadow: none; position: static; }
+.renstra-table th {
+  padding: 16px 16px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #c6cdea;
+  border-bottom: 1px solid #2a3060;
+}
+.renstra-table td { padding: 14px 16px; border-bottom: 1px solid #2a3060; font-size: 15px; }
+.renstra-table tbody tr:last-child td { border-bottom: 0; }
+.renstra-table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+.renstra-year { font-size: 18px; font-weight: 700; }
+.renstra-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.renstra-badge--draf { background: #272d52; color: #e8ecff; }
+.renstra-badge--proses { background: #5a3f10; color: #f5c04a; }
+.renstra-badge--ok { background: #0b5a3a; color: #35e08c; }
+.renstra-badge--tolak { background: #681d38; color: #ffb1bd; }
+.renstra-empty { padding: 24px; text-align: center; color: #c6cdea; }
+
+.renstra-back { justify-self: start; }
+
+/* ---------- Detail ---------- */
+.renstra-dhead { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.renstra-dhead h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.renstra-dhead__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.renstra-btn--lg { padding: 12px 18px; font-size: 16px; font-weight: 600; border-radius: 10px; }
+.renstra-btn--danger { color: #ff7090; border-color: #d94a6a; }
+.renstra-muted { color: #c6cdea; font-size: 14px; }
+.renstra-form--col { flex-direction: column; align-items: flex-start; }
+.renstra-check { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+
+.renstra-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.renstra-tile {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+  align-content: start;
+}
+.renstra-tile span { color: #c6cdea; font-size: 14px; }
+.renstra-tile strong { font-size: 26px; font-weight: 700; }
+.renstra-tile small { color: #c6cdea; font-size: 14px; }
+
+.renstra-table--detail td { vertical-align: top; }
+.renstra-group td { background: #232a55; font-size: 17px; font-weight: 700; padding: 14px 16px; }
+.renstra-plan { font-weight: 700; font-size: 16px; }
+.renstra-actions { display: grid; gap: 8px; justify-items: start; }
+.renstra-risk { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.renstra-risk--tinggi { background: #681d38; color: #ffb1bd; }
+.renstra-risk--sedang { background: #5a3f10; color: #f5c04a; }
+.renstra-risk--rendah { background: #0b5a3a; color: #35e08c; }
+.renstra-modal { display: grid; gap: 12px; }
+.renstra-modal label { display: grid; gap: 6px; margin: 0; }
+.renstra-modal__actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* Form waktu dan alokasi saat menambahkan usulan dari Audit Universe. */
+.renstra-usulan-baris { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 0; border-top: 1px solid #2a3060; }
+.renstra-usulan-baris > strong, .renstra-usulan-baris > small { grid-column: 1 / -1; }

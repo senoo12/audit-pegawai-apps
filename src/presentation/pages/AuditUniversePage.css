@@ -1,0 +1,65 @@
+.au-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.au-tiles .renstra-tile { gap: 10px; padding: 18px; }
+
+.au-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.au-toolbar__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.au-search {
+  width: min(325px, 100%);
+  padding: 13px 14px;
+  background: #151a3c;
+  color: #fff;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+.au-search::placeholder { color: #8f9acb; }
+
+.au-skor { display: flex; align-items: center; gap: 10px; }
+.au-bar { width: 88px; height: 9px; border-radius: 999px; background: #2a3060; overflow: hidden; flex: none; }
+.au-bar__isi { display: block; height: 100%; border-radius: inherit; }
+.au-bar__isi--tinggi { background: #ff7a93; }
+.au-bar__isi--sedang { background: #e0a82e; }
+.au-bar__isi--rendah { background: #35c98a; }
+.au-aksi { display: flex; gap: 8px; }
+
+.au-modal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  max-width: 790px;
+  padding: 26px 28px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 20px;
+  color: #fff;
+}
+.au-modal__head { grid-column: 1 / -1; display: flex; align-items: flex-start; justify-content: space-between; }
+.au-modal__head h2 { margin: 0; font-size: 24px; }
+.au-modal__actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+.au-modal .au-field { display: grid; gap: 8px; margin: 0; align-content: start; font-size: 15px; font-weight: 400; color: #c6cdea; }
+.au-modal .au-field--full { grid-column: 1 / -1; }
+.au-modal .au-field input, .au-modal .au-field select {
+  margin: 0;
+  padding: 14px;
+  background: #151a3c;
+  color: #fff;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 17px;
+}
+.au-modal .au-field input[aria-invalid='true'] { border-color: #ff7090; }
+.au-error { color: #ff7090; font-size: 13px; }
+
+@media (max-width: 1000px) { .au-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .au-modal { grid-template-columns: 1fr; } }
+
+/* Tabel punya banyak kolom: wadah digulir ke samping, bukan dipotong. */
+.renstra-table.au-scroll { overflow-x: auto; }
+.renstra-table.au-scroll table { min-width: 1050px; }
+.renstra-table.au-scroll th, .renstra-table.au-scroll td { white-space: nowrap; }
+.renstra-table.au-scroll td:first-child { white-space: normal; min-width: 220px; }
+
+/* Tombol terkunci tetap bisa diklik agar alasannya bisa ditampilkan. */
+.renstra-new.is-locked, .renstra-btn.is-locked { opacity: 0.5; cursor: not-allowed; }

@@ -26,7 +26,7 @@ function makeService(account: AccountRecord | null, email = 'budi@example.com') 
 }
 
 describe('AuthService.authorizeCurrentUser', () => {
-  it('mengizinkan akun aktif dengan peran Admin', async () => {
+  it('mengizinkan akun aktif dengan peran Superuser', async () => {
     const { service } = makeService(activeAccount)
 
     const result = await service.authorizeCurrentUser()
@@ -35,7 +35,7 @@ describe('AuthService.authorizeCurrentUser', () => {
       status: 'allowed',
       user: {
         displayName: 'Budi Santoso',
-        role: 'Admin',
+        role: 'Superuser',
         employeeId: 'employee-1',
       },
     })

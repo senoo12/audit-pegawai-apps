@@ -26,7 +26,7 @@ export default function DocumentsPage({ user, onBack }: DocumentsPageProps) {
     return (
       <div className="documents-page">
         <div className="alert alert-error" role="alert">
-          Menu Dokumen hanya tersedia untuk Admin dan Operator.
+          Menu Dokumen hanya tersedia untuk Superuser dan Auditor Tata Kelola.
         </div>
       </div>
     )
@@ -158,7 +158,7 @@ function DocumentsWorkspace({ onBack }: { onBack: () => void }) {
         </div>
         <div className="header-actions">
           <button type="button" className="btn btn-ghost" onClick={handleBack}>
-            Kembali ke Data Pegawai
+            Kembali
           </button>
         </div>
       </header>

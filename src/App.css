@@ -1,23 +1,23 @@
 :root {
-  --bg: #f3f4f6;
-  --card: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
-  --danger: #dc2626;
-  --danger-hover: #b91c1c;
-  --danger-light: #fef2f2;
-  --success-bg: #ecfdf5;
-  --success-text: #15803d;
-  --inactive-bg: #fef2f2;
-  --inactive-text: #b91c1c;
+  --bg: #101431;
+  --card: #1a1f45;
+  --text: #e8ecff;
+  --muted: #a9b2d8;
+  --border: #2a3060;
+  --primary: #2b8fd6;
+  --primary-hover: #4dc6f0;
+  --primary-light: rgba(77, 198, 240, 0.12);
+  --danger: #ff7090;
+  --danger-hover: #ff4d77;
+  --danger-light: #3a1426;
+  --success-bg: #0b3a2a;
+  --success-text: #35e08c;
+  --inactive-bg: #3a1426;
+  --inactive-text: #ff7090;
   --radius: 14px;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
-  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
 }
 
 *,
@@ -44,8 +44,8 @@ body,
 /* :root (bukan html) agar mengalahkan `color-scheme: light dark` di index.css;
    tanpa ini, teks input/select menjadi putih saat OS memakai mode gelap. */
 :root {
-  background: #e5edf5;
-  color-scheme: light;
+  background: #101431;
+  color-scheme: dark;
 }
 
 body {
@@ -56,7 +56,7 @@ body {
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text);
-  background: linear-gradient(180deg, #f3f4f6 0%, #e5edf5 100%) fixed;
+  background: linear-gradient(180deg, #141836 0%, #141836 100%) fixed;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -84,10 +84,7 @@ body {
   font-size: 1.75rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
 }
 
 .search-input {
@@ -211,7 +208,7 @@ body {
 .alert-error {
   background: var(--danger-light);
   color: var(--danger);
-  border-color: #fecaca;
+  border-color: #7a2a40;
   box-shadow: 0 2px 4px rgba(220, 38, 38, 0.08);
 }
 
@@ -245,7 +242,7 @@ table {
 }
 
 thead tr {
-  background: #fafafa;
+  background: #141836;
   position: sticky;
   top: 0;
   z-index: 3;
@@ -278,7 +275,7 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-  background: #fcfcfd;
+  background: #141836;
 }
 
 .col-name {
@@ -324,21 +321,21 @@ tbody tr:hover {
 .status-1 {
   background: var(--success-bg);
   color: var(--success-text);
-  border-color: #bbf7d0;
+  border-color: #14633f;
 }
 
 .status-2,
 .status-0 {
   background: var(--inactive-bg);
   color: var(--inactive-text);
-  border-color: #fecaca;
+  border-color: #7a2a40;
 }
 
 /* ---------- Overlay & modal ---------- */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -408,7 +405,7 @@ tbody tr:hover {
 }
 
 .modal input::placeholder {
-  color: #9ca3af;
+  color: #c6cdea;
 }
 
 .modal input:focus,
@@ -441,7 +438,7 @@ tbody tr:hover {
 /* ---------- Auth gate & Admin pages ---------- */
 .auth-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f3f4f6 0%, #e0e7ff 100%);
+  background: linear-gradient(135deg, #141836 0%, #141836 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -564,9 +561,9 @@ tbody tr:hover {
   align-items: center;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: #3a2f0b;
+  color: #f5c04a;
+  border: 1px solid #6b5a1a;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -712,7 +709,7 @@ tbody tr:hover {
   position: relative;
   height: min(65vh, 560px);
   min-height: 320px;
-  background: #f9fafb;
+  background: #141836;
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
@@ -723,7 +720,7 @@ tbody tr:hover {
   width: 100%;
   height: 100%;
   border: 0;
-  background: #fff;
+  background: #1a1f45;
 }
 
 .embed-overlay {
@@ -745,7 +742,7 @@ tbody tr:hover {
 
 .embed-note code,
 .doc-notes code {
-  background: #f3f4f6;
+  background: #141836;
   padding: 1px 5px;
   border-radius: 5px;
   font-size: 0.95em;
@@ -784,3 +781,24 @@ tbody tr:hover {
     flex: 1 1 100%;
   }
 }
+
+
+/* ---------- Tema gelap shell (header + sidebar), sama di semua halaman ---------- */
+.app-shell,
+.app-shell .app-main { background: #101431; }
+.app-shell .app-main { min-height: calc(100vh - 70px); }
+
+.app-shell .app-sidebar {
+  background: #161a40;
+  border-right: 1px solid #262c58;
+  color: #e8ecff;
+}
+.app-shell .app-sidebar__title { color: #8f9acb; }
+.app-shell .app-sidebar__item { color: #e8ecff; }
+.app-shell .app-sidebar__item:hover { background: rgba(255, 255, 255, 0.08); }
+.app-shell .app-sidebar__item.is-active {
+  background: #123a4a;
+  color: #4dd4e0;
+  font-weight: 700;
+}
+.app-shell .spi-role-bar { background: #141836; border-bottom: 1px solid #262c58; color: #c6cdea; }

@@ -1,0 +1,296 @@
+{
+ "format": "spi-prosedur",
+ "versi": 1,
+ "roles": [
+  "Auditor Tata Kelola",
+  "Auditor Pelaksana Audit",
+  "Kepala SPI",
+  "Superuser"
+ ],
+ "akses": {
+  "Auditor Tata Kelola": {
+   "beranda": "lihat",
+   "renstra": "edit",
+   "universe": "edit",
+   "penugasan": "edit",
+   "temuan": "edit",
+   "berkas": "edit",
+   "persetujuan": "edit",
+   "alur": "",
+   "prosedur": "",
+   "ai": "edit"
+  },
+  "Auditor Pelaksana Audit": {
+   "beranda": "lihat",
+   "renstra": "",
+   "universe": "",
+   "penugasan": "edit",
+   "temuan": "edit",
+   "berkas": "edit",
+   "persetujuan": "edit",
+   "alur": "",
+   "prosedur": "",
+   "ai": "edit"
+  },
+  "Kepala SPI": {
+   "beranda": "lihat",
+   "renstra": "",
+   "universe": "",
+   "penugasan": "edit",
+   "temuan": "lihat",
+   "berkas": "lihat",
+   "persetujuan": "edit",
+   "alur": "edit",
+   "prosedur": "",
+   "ai": ""
+  }
+ },
+ "pegawai": [],
+ "peranTim": [
+  "Ketua Tim Audit",
+  "Tim Audit",
+  "Inspektur Operasional Audit",
+  "Tim QA"
+ ],
+ "tpl": {
+  "Assurance": [
+   [
+    "Perencanaan Penugasan Audit",
+    [
+     [
+      "6.1.10",
+      "Pembuatan Kerangka Acuan dan Rencana Kerja Audit",
+      "Dokumen pre-audit",
+      "",
+      "",
+      1
+     ],
+     [
+      "6.1.12",
+      "Pembuatan SPRINT Pelaksanaan Audit Assurans",
+      "Dokumen SPRINT"
+     ],
+     [
+      "6.1.13",
+      "Pembuatan Program Audit",
+      "Dokumen program audit",
+      "",
+      "Program audit dan pakta integritas"
+     ],
+     [
+      "6.1.14",
+      "Penandatanganan Pakta Integritas",
+      "Dokumen pakta integritas",
+      "",
+      "Program audit dan pakta integritas"
+     ]
+    ]
+   ],
+   [
+    "Pelaksanaan Audit Asurans",
+    [
+     [
+      "6.2.1",
+      "Pelaksanaan Opening Meeting",
+      "Dokumentasi kegiatan opening meeting dan daftar hadir"
+     ],
+     [
+      "6.2.4",
+      "Pelaksanaan Pengujian",
+      "Dokumen kertas kerja audit (KKA)"
+     ],
+     [
+      "6.2.9",
+      "Rekapitulasi Data Hasil Temuan dalam dokumen Daftar Hasil Audit (DHA)",
+      "Dokumen daftar hasil audit (DHA)"
+     ],
+     [
+      "6.2.14",
+      "Pelaksanaan Closing Meeting",
+      "Dokumentasi kegiatan closing meeting dan daftar hadir"
+     ]
+    ]
+   ],
+   [
+    "Pelaporan Audit Asurans",
+    [
+     [
+      "6.3.1",
+      "Pembuatan Laporan Hasil Audit (LHA)",
+      "Dokumen laporan hasil audit (LHA)",
+      "",
+      "Laporan hasil audit dan executive summary"
+     ],
+     [
+      "6.3.2",
+      "Pembuatan Executive Summary",
+      "Dokumen executive summary",
+      "",
+      "Laporan hasil audit dan executive summary"
+     ],
+     [
+      "6.3.4",
+      "Penyampaian LHA & Executive Summary kepada Direktur Utama",
+      "Dokumen nota dinas penyampaian laporan Ka SPI ke Dirut",
+      "",
+      "",
+      1
+     ],
+     [
+      "6.3.5",
+      "Penyampaian LHA kepada Auditee dan Unit Kerja terkait",
+      "Dokumen nota dinas penyampaian laporan ke auditee",
+      "",
+      "",
+      1
+     ]
+    ]
+   ]
+  ],
+  "Advisory": [
+   [
+    "Perencanaan Jasa Advisory",
+    [
+     [
+      "6.1.1",
+      "Permohonan Jasa Advisori oleh manajemen senior, pemilik proses, atau komite tertentu",
+      "Formulir Permohonan Jasa Advisori",
+      "Inisiasi Pelaksanaan"
+     ],
+     [
+      "6.1.2",
+      "Penyampaian rencana kegiatan advisori kepada unit kerja terkait",
+      "Dokumen Kerangka Acuan & Rencana Advisori",
+      "Inisiasi Pelaksanaan"
+     ],
+     [
+      "6.1.4",
+      "Pembuatan SPRINT Pelaksanaan Advisory",
+      "Dokumen SPRINT"
+     ]
+    ]
+   ],
+   [
+    "Persiapan Jasa Advisory",
+    [
+     [
+      "",
+      "Kick Off Meeting",
+      "Nota Dinas Undangan, Paparan",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ],
+     [
+      "",
+      "Diskusi penetapan referensi dan kebutuhan data",
+      "Risalah diskusi",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ],
+     [
+      "",
+      "Permintaan Data",
+      "Draft Daftar Data, Persetujuan Daftar Data yang akan diminta, Nota Dinas Permintaan Data, Laporan Progress Penerimaan Data",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ],
+     [
+      "",
+      "Wawancara (Validasi Dokumen)",
+      "Risalah, Kertas Kerja Advisori",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ],
+     [
+      "",
+      "Benchmarking",
+      "Risalah Pelaksanaan Benchmarking, Paparan, Risalah Rapat Benchmarking",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ],
+     [
+      "",
+      "Pembahasan (FGD) dan Validasi Saran",
+      "Matriks Analisis Kesenjangan, Nota Dinas Undangan FGD, Paparan FGD, Risalah Rapat FGD, Exit Meeting",
+      "6.2.2 Pembahasan mengenai penetapan tujuan, objek dan ruang lingkup, peran dan tanggung jawab, serta jadwal dan sumber daya"
+     ]
+    ]
+   ],
+   [
+    "Pelaksanaan Jasa Advisory oleh Internal SPI",
+    [
+     [
+      "6.3.4",
+      "Tim Advisori menyusun draft laporan hasil pelaksanaan jasa advisori dengan menggunakan Formulir Laporan Jasa Advisori",
+      "Formulir Laporan Jasa Advisory"
+     ]
+    ]
+   ],
+   [
+    "Penyampaian Hasil Pelaksanaan Jasa Advisori",
+    [
+     [
+      "6.4.1",
+      "Kepala SPI menyampaikan laporan hasil pelaksanaan jasa advisori kepada Unit Kerja terkait melalui nota dinas/surat",
+      "Dokumen nota dinas penyampaian laporan ke auditee"
+     ]
+    ]
+   ]
+  ],
+  "Investigatif": [
+   [
+    "Perencanaan",
+    [
+     [
+      "6.1.1",
+      "Penerimaan dan penelaahan pengaduan",
+      "Lembar telaah pengaduan"
+     ],
+     [
+      "6.1.5",
+      "Pembuatan SPRINT Audit Investigatif",
+      "Dokumen SPRINT"
+     ]
+    ]
+   ],
+   [
+    "Pelaksanaan",
+    [
+     [
+      "6.2.1",
+      "Pengumpulan bukti dan wawancara",
+      "Kertas kerja investigasi"
+     ]
+    ]
+   ],
+   [
+    "Pelaporan",
+    [
+     [
+      "6.3.1",
+      "Pembuatan laporan hasil audit investigatif",
+      "Laporan investigatif"
+     ]
+    ]
+   ]
+  ]
+ },
+ "final": {
+  "Assurance": "6.3.4",
+  "Advisory": "6.4.1",
+  "Investigatif": "6.3.1"
+ },
+ "flows": {
+  "Penugasan": [
+   "Kepala SPI"
+  ],
+  "Audit Universe": [
+   "Kepala SPI"
+  ],
+  "Renstra Tahunan": [
+   "Kepala SPI"
+  ],
+  "Output langkah": [
+   "Kepala SPI"
+  ],
+  "Tindak lanjut temuan": [
+   "Auditor Pelaksana Audit",
+   "Kepala SPI"
+  ]
+ }
+}

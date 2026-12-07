@@ -1,0 +1,99 @@
+.beranda-page {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  width: 100%;
+  min-height: calc(100vh - 70px);
+  padding: 28px clamp(16px, 3vw, 72px) 48px;
+  background: #101431;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.beranda-heading h1 { margin: 0 0 8px; color: #fff; font-size: 32px; line-height: 1.2; font-weight: 700; }
+.beranda-heading p { margin: 0; color: #c6cdea; font-size: 14px; }
+
+.beranda-metrik { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.beranda-metrik__item {
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+}
+.beranda-metrik__label { color: #c6cdea; font-size: 14px; }
+.beranda-metrik__nilai { color: #fff; font-size: 26px; font-weight: 700; line-height: 1; }
+
+.beranda-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.beranda-grid--dua { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.beranda-kanan { display: grid; gap: 20px; }
+
+.beranda-panel {
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+  box-shadow: none;
+  color: #fff;
+  overflow: hidden;
+}
+.beranda-panel h2 { margin: 0; padding: 18px 22px; color: #fff; font-size: 18px; font-weight: 700; }
+.beranda-panel__header { display: flex; align-items: center; justify-content: space-between; padding-right: 22px; }
+.beranda-panel__header h2 { padding-right: 0; }
+.beranda-panel__count { color: #c6cdea; font-size: 14px; }
+.beranda-panel .spi-empty, .beranda-panel .spi-note { padding: 16px 22px; margin: 0; color: #c6cdea; }
+
+.beranda-daftar { list-style: none; margin: 0; padding: 0; }
+.beranda-daftar li { padding: 14px 22px; border-top: 1px solid #2a3060; }
+.beranda-daftar__utama { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.beranda-daftar__utama strong { font-size: 17px; font-weight: 700; }
+.beranda-daftar__keterangan { margin-top: 3px; color: #c6cdea; font-size: 14px; }
+
+.beranda-buka {
+  padding: 7px 16px;
+  background: transparent;
+  color: #5ad0f5;
+  border: 1px solid #4dc6f0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.beranda-buka:hover { background: rgba(77, 198, 240, 0.12); }
+
+.beranda-badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+.beranda-progres-daftar { display: grid; }
+.beranda-progres-item { display: grid; gap: 8px; padding: 16px 22px; border-top: 1px solid #2a3060; }
+.beranda-progres-item__judul { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.beranda-progres-item__judul strong { min-width: 0; color: #5ad0f5; font-size: 17px; font-weight: 700; }
+.beranda-progres { width: 100%; height: 9px; border-radius: 999px; background: #2a3060; overflow: hidden; }
+.beranda-progres__isi { height: 100%; border-radius: inherit; background: #4dc6f0; }
+.beranda-progres-item__meta { color: #c6cdea; font-size: 14px; }
+
+.beranda-aktivitas { list-style: none; margin: 0; padding: 0; }
+.beranda-aktivitas li { display: grid; gap: 4px; padding: 16px 22px; border-top: 1px solid #2a3060; font-size: 17px; }
+.beranda-aktivitas li strong { color: #fff; }
+.beranda-aktivitas time { color: #c6cdea; font-size: 14px; }
+
+.beranda-menunggu .beranda-daftar__utama strong { font-size: 16px; }
+
+.beranda-skeleton { display: grid; gap: 14px; padding: 28px clamp(16px, 3vw, 72px); background: #101431; min-height: calc(100vh - 70px); align-content: start; }
+.beranda-skeleton__garis, .beranda-skeleton__kotak, .beranda-skeleton__baris { border-radius: 12px; background: #1a1f45; }
+.beranda-skeleton__garis { height: 28px; width: 40%; }
+.beranda-skeleton__kotak { height: 90px; }
+.beranda-skeleton__baris { height: 56px; }
+.beranda-skeleton__teks { color: #c6cdea; font-size: 14px; }
+
+@media (max-width: 1100px) { .beranda-metrik { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .beranda-grid, .beranda-grid--dua { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .beranda-metrik { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .beranda-page { padding: 16px 12px 24px; }
+}

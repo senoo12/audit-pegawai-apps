@@ -23,8 +23,8 @@
   height: 30px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: #dcedf1;
-  color: var(--ap-teal-dark, #084a54);
+  background: #141836;
+  color: var(--ap-teal-dark, #c6cdea);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -33,12 +33,12 @@
   color: #fff;
 }
 .team-avatar.is-more {
-  background: #e2e8f0;
-  color: #334155;
+  background: #141836;
+  color: #c6cdea;
 }
 
 .team-muted {
-  color: var(--ap-muted, #64748b);
+  color: var(--ap-muted, #c6cdea);
   font-size: 0.85rem;
 }
 
@@ -56,7 +56,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ap-teal-dark, #084a54);
+  color: var(--ap-teal-dark, #c6cdea);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -77,7 +77,7 @@
   width: 34px;
   height: 19px;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: #141836;
   transition: background 0.16s ease;
 }
 .ap-toggle__thumb {
@@ -87,7 +87,7 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #fff;
+  background: #1a1f45;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
   transition: transform 0.16s ease;
 }
@@ -137,17 +137,17 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid var(--ap-line, #e5e7eb);
+  border: 1px solid var(--ap-line, #2a3060);
   border-radius: 10px;
 }
 .team-unassigned__item .team-avatar {
   border-color: transparent;
-  background: #eef7f9;
+  background: #141836;
 }
 .team-unassigned__empty {
   margin: 0;
   padding: 4px 20px 12px;
-  color: var(--ap-muted, #64748b);
+  color: var(--ap-muted, #c6cdea);
   font-size: 0.88rem;
 }
 .team-unassigned__foot {
@@ -177,8 +177,8 @@
 .team-count {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #dcedf1;
-  color: #084a54;
+  background: #141836;
+  color: #c6cdea;
   font-size: 0.75rem;
 }
 
@@ -216,7 +216,7 @@
   padding: 4px;
   overflow-y: auto;
   list-style: none;
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border, #2a3060);
   border-radius: 10px;
 }
 
@@ -231,10 +231,10 @@
   cursor: pointer;
 }
 .modal .team-check:hover {
-  background: #f8fafc;
+  background: #141836;
 }
 .modal .team-check.is-checked {
-  background: #eef7f9;
+  background: #141836;
 }
 .modal .team-check.is-disabled {
   cursor: default;
@@ -246,6 +246,6 @@
   line-height: 1.25;
 }
 .team-check__name small {
-  color: var(--ap-muted, #64748b);
+  color: var(--ap-muted, #c6cdea);
   font-size: 0.75rem;
 }

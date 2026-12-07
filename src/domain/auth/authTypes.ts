@@ -1,11 +1,19 @@
-export const USER_ROLES = ['Admin', 'Operator', 'Viewer'] as const
-export type UserRole = (typeof USER_ROLES)[number]
+export const USER_ROLES = ['Superuser', 'Auditor Tata Kelola', 'Auditor Pelaksana Audit'] as const
+/** Peran bawaan yang masih dikenal logika lama (kode numerik 1/2/3). */
+export type KnownRole = (typeof USER_ROLES)[number]
+/**
+ * Nama peran apa pun yang ada di tabel `asdp_spi_peran`. Peran baru cukup
+ * ditambahkan di tabel; tidak perlu mengubah kode.
+ */
+export type UserRole = string
 
-/** Nilai picklist cr123_userrole di Dataverse. */
-export const ROLE_VALUES: Record<UserRole, number> = {
-  Admin: 1,
-  Operator: 2,
-  Viewer: 3,
+export const ROLE_SUPERUSER = 'Superuser'
+
+/** Nilai peran akun yang dipetakan ke peran aplikasi SPI. */
+export const ROLE_VALUES: Record<KnownRole, number> = {
+  Superuser: 1,
+  'Auditor Tata Kelola': 2,
+  'Auditor Pelaksana Audit': 3,
 }
 
 /** Nilai picklist cr123_accountstatus di Dataverse. */
@@ -15,7 +23,10 @@ export interface AuthUser {
   displayName: string
   /** Kolom Employee Name di Employee Account (untuk inisial avatar). */
   employeeName?: string
+  /** Peran utama (paling berhak) dari semua peran efektif; dipakai cek UI lama. */
   role: UserRole
+  /** Semua peran efektif: peran dari jabatan ditambah peran tambahan. */
+  roles?: UserRole[]
   employeeId?: string
 }
 
@@ -30,9 +41,22 @@ export type AuthResult =
   | { status: 'allowed'; user: AuthUser }
   | { status: 'denied'; reason: AuthDeniedReason; errorMessage?: string }
 
-export function roleFromValue(value: number): UserRole | null {
+export function roleFromValue(value: number): KnownRole | null {
   const entry = Object.entries(ROLE_VALUES).find(([, numeric]) => numeric === value)
-  return entry ? (entry[0] as UserRole) : null
+  return entry ? (entry[0] as KnownRole) : null
+}
+
+/**
+ * Peran utama dari daftar peran efektif. Urutan prioritas mengikuti
+ * `USER_ROLES`; peran lain (peran baru dari tabel) dipakai bila tidak ada
+ * peran bawaan. Peran di luar daftar tidak mendapat hak UI lama
+ * (deny by default); aksesnya ditentukan tabel Akses Peran.
+ */
+export function pickPrimaryRole(names: readonly string[]): UserRole | null {
+  for (const known of USER_ROLES) {
+    if (names.includes(known)) return known
+  }
+  return names[0] ?? null
 }
 
 /**

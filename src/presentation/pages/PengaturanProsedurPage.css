@@ -1,0 +1,99 @@
+.pp-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px 22px;
+  background: #1a1f45;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+}
+.pp-laporan { display: grid; gap: 8px; color: #c6cdea; font-size: 14px; }
+.pp-laporan .pn-select { justify-self: start; min-width: 300px; padding: 13px 14px; }
+.pp-fase__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.pp-fase__head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.pp-fase__head h2 small { color: #c6cdea; font-size: 14px; }
+.pp-fase__actions, .pp-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-icon { min-width: 40px; padding-left: 10px; padding-right: 10px; }
+.renstra-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.pp-table { width: 100%; min-width: 0; table-layout: auto; border-collapse: collapse; }
+.pp-table th {
+  padding: 12px 10px;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #c6cdea;
+  border-bottom: 1px solid #2a3060;
+}
+.pp-table td { padding: 12px 10px; border-bottom: 1px solid #2a3060; vertical-align: top; font-size: 16px; }
+.pp-table tbody tr:last-child td { border-bottom: 0; }
+.pp-kode { font-weight: 700; white-space: nowrap; }
+.pp-check { display: flex !important; align-items: center; gap: 10px; }
+.pp-check input { width: auto !important; }
+.ps-tab:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.pp-catatan { margin: 0; }
+.pp-matriks { padding: 8px 22px; overflow-x: auto; }
+.pp-level { min-width: 190px; padding: 12px 12px; }
+.pp-peran { list-style: none; margin: 0; padding: 0; }
+.pp-peran li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-top: 1px solid #2a3060; font-size: 17px; }
+.pp-peran li { flex-wrap: wrap; }
+.pp-peran li > .renstra-alert { flex-basis: 100%; order: 3; margin: 0; }
+.pp-peran--sistem { align-items: flex-start !important; }
+
+/* ---------- Pegawai & peran tim ---------- */
+.pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.pt-card { gap: 14px; }
+.pt-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.pt-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+.pt-head p { margin: 0; font-size: 14px; }
+.pt-tambah { padding: 8px 16px; font-size: 15px; }
+.pt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pt-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px;
+  background: #151a3c;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  font-size: 17px;
+}
+.pt-list li.pt-sistem { align-items: flex-start; }
+@media (max-width: 900px) { .pt-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Ekspor & impor ---------- */
+.ei-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.ei-card h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.ei-card p { margin: 0; font-size: 14px; }
+.ei-area {
+  width: 100%;
+  min-height: 285px;
+  padding: 14px;
+  background: #11152f;
+  color: #e8ecff;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.ei-area--impor { min-height: 285px; }
+.ei-area::placeholder { color: #8f9acb; }
+.ei-aksi { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ei-aksi--kanan { justify-content: flex-end; }
+.ei-bawaan { padding: 10px 16px; }
+.ei-galat, .ei-catatan { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+@media (max-width: 900px) { .ei-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Riwayat perubahan ---------- */
+.riwayat-table table { width: 100%; min-width: 0; table-layout: auto; border-collapse: collapse; }
+.riwayat-table th { padding: 16px; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: #c6cdea; border-bottom: 1px solid #2a3060; }
+.riwayat-table td { padding: 16px; border-bottom: 1px solid #2a3060; font-size: 14px; vertical-align: middle; }
+.riwayat-table tbody tr:last-child td { border-bottom: 0; }
+.riwayat-tanggal { font-size: 17px !important; white-space: nowrap; }
+.riwayat-ubah { font-size: 17px !important; }

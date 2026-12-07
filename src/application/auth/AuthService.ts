@@ -4,6 +4,7 @@ import {
 } from '../../config/authConfig'
 import {
   ACCOUNT_STATUS_ACTIVE,
+  pickPrimaryRole,
   roleFromValue,
   type AuthResult,
 } from '../../domain/auth/authTypes'
@@ -79,7 +80,9 @@ export class AuthService {
     if (!account) return { status: 'denied', reason: 'TIDAK_TERDAFTAR' }
     if (account.status !== ACCOUNT_STATUS_ACTIVE) return { status: 'denied', reason: 'STATUS_NONAKTIF' }
 
-    const role = roleFromValue(account.role)
+    const role = account.roleNames
+      ? pickPrimaryRole(account.roleNames)
+      : roleFromValue(account.role)
     if (!role) return { status: 'denied', reason: 'ROLE_TIDAK_DIKETAHUI' }
 
     return {
@@ -88,6 +91,7 @@ export class AuthService {
         displayName: fullName?.trim() || 'Pengguna',
         employeeName: account.employeeName?.trim() || undefined,
         role,
+        ...(account.roleNames ? { roles: account.roleNames } : {}),
         employeeId: account.employeeId,
       },
     }

@@ -17,7 +17,7 @@
   gap: 1rem;
   padding: 0.9rem 1.15rem;
   border-bottom: 1px solid var(--border);
-  background: #fafafa;
+  background: #141836;
 }
 
 .viewer-title {
@@ -83,7 +83,7 @@
 .sheet-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
-  background: #fafafa;
+  background: #141836;
   overflow-x: auto;
   padding: 0 0.75rem;
 }
@@ -121,7 +121,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #fff;
+  background: #1a1f45;
 }
 
 .excel-scroll-area {
@@ -155,17 +155,17 @@
 }
 
 .excel-table tbody tr:nth-child(even) .excel-cell {
-  background: #fbfdff;
+  background: #141836;
 }
 
 .excel-table .header-cell {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #eef4ff;
+  background: #141836;
   color: var(--text);
   font-weight: 700;
-  border-bottom: 2px solid #bfd3ff;
+  border-bottom: 2px solid #2a3060;
 }
 
 .excel-table .row-header {
@@ -174,7 +174,7 @@
   z-index: 3;
   width: 48px;
   min-width: 48px;
-  background: #f5f7fa;
+  background: #141836;
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -196,7 +196,7 @@
 }
 
 .excel-table .formula-not-calculated {
-  background: #fffbeb;
+  background: #3a2f0b;
 }
 
 .cell-value {
@@ -206,7 +206,7 @@
 .cell-formula {
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
   font-size: 0.8em;
-  color: #92400e;
+  color: #f5c04a;
   word-break: break-all;
 }
 
@@ -216,9 +216,9 @@
   padding: 0.1rem 0.35rem;
   font-size: 0.64rem;
   font-weight: 700;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
+  color: #f5c04a;
+  background: #3a2f0b;
+  border: 1px solid #6b5a1a;
   border-radius: 3px;
   white-space: nowrap;
   vertical-align: middle;
@@ -232,9 +232,9 @@
   margin: 0;
   padding: 0.6rem 1.15rem;
   font-size: 0.78rem;
-  color: #92400e;
-  background: #fffbeb;
-  border-top: 1px solid #fde68a;
+  color: #f5c04a;
+  background: #3a2f0b;
+  border-top: 1px solid #6b5a1a;
 }
 
 .viewer-note {
@@ -243,7 +243,7 @@
   font-size: 0.78rem;
   line-height: 1.5;
   color: var(--muted);
-  background: #fafafa;
+  background: #141836;
   border-top: 1px solid var(--border);
 }
 

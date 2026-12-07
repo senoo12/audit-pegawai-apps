@@ -112,7 +112,7 @@
 .mode-btn {
   padding: 0.5rem 1rem;
   border: 1px solid var(--border);
-  background: white;
+  background: #1a1f45;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -131,7 +131,7 @@
 }
 
 .dirty-indicator {
-  color: #d97706;
+  color: #f5c04a;
   font-size: 0.85rem;
   font-weight: 600;
 }
