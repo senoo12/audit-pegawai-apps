@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import seedRaw from '../../../seeds/seed-export.json?raw'
 import {
+  adalahKetuaTimPenugasan,
+  adalahPeranKetuaTim,
+  adalahTahapKetuaTim,
   formatTanggalIndonesia,
   hariIniJakarta,
   potongTanggal,
@@ -8,9 +11,10 @@ import {
   susunBeranda,
   susunMenungguKeputusan,
   susunPerluPerhatian,
+  wewenangTahapPersetujuan,
 } from './berandaCalculator'
 import type { BerandaData, BerandaOpsi, LangkahBeranda } from './berandaTypes'
-import type { SpiRole } from './spiTypes'
+import { SPI_NAMA_TAHAP_KETUA_TIM, SPI_PERAN_KETUA_TIM_ID, type SpiRole } from './spiTypes'
 
 interface SeedStep {
   id: string
@@ -308,5 +312,176 @@ describe('batas butir perlu perhatian', () => {
     expect(model.perluPerhatian).toHaveLength(0)
     expect(model.ringkasan.penugasanBerjalan).toBe(0)
     expect(model.aktivitas).toHaveLength(0)
+  })
+})
+
+describe('wewenang tahap Ketua Tim Penugasan dari Alur Persetujuan', () => {
+  const auditorPelaksana = roles.find((item) => item.nama === 'Auditor Pelaksana Audit')!
+  const kepalaSpi = roles.find((item) => item.nama === 'Kepala SPI')!
+  const superuser = roles.find((item) => item.nama === 'Superuser')!
+
+  const buatDataAlur = (): BerandaData => ({
+    penugasan: [
+      {
+        id: 'pen-a',
+        nama: 'Audit Cabang A',
+        mulai: '2026-10-01',
+        rencanaSelesai: '2026-12-30',
+        statusPersetujuan: 30,
+        statusPersetujuanLabel: 'Disetujui',
+        langkah: [],
+        ketuaTimIds: ['PEG-KETUA-A'],
+        ketuaTimNama: ['Budi Santoso'],
+      },
+      {
+        id: 'pen-b',
+        nama: 'Audit Cabang B',
+        mulai: '2026-10-01',
+        rencanaSelesai: '2026-12-30',
+        statusPersetujuan: 30,
+        statusPersetujuanLabel: 'Disetujui',
+        langkah: [],
+        ketuaTimIds: ['PEG-KETUA-B'],
+        ketuaTimNama: ['Siti Rahma'],
+      },
+    ],
+    temuan: [],
+    persetujuan: [
+      {
+        id: 'ps-berjenjang-a',
+        judul: '[Langkah:l-1] 6.1.10 Kertas Kerja A',
+        jenisDokumen: 40,
+        status: 10,
+        tanggalDiajukan: '2026-11-20',
+        penugasanId: 'pen-a',
+        temuanId: null,
+        langkahId: 'l-1',
+      },
+      {
+        id: 'ps-ketua-b',
+        judul: '[Langkah:l-2] 6.1.10 Kertas Kerja B',
+        jenisDokumen: 40,
+        status: 10,
+        tanggalDiajukan: '2026-11-21',
+        penugasanId: 'pen-b',
+        temuanId: null,
+        langkahId: 'l-2',
+      },
+      {
+        id: 'ps-role-saja-a',
+        judul: '[Langkah:l-3] 6.1.11 Laporan Khusus A',
+        jenisDokumen: 40,
+        status: 10,
+        tanggalDiajukan: '2026-11-22',
+        penugasanId: 'pen-a',
+        temuanId: null,
+        langkahId: 'l-3',
+      },
+    ],
+    tahap: [
+      // Alur berjenjang: Tahap 1 Ketua Tim Penugasan (lookup fallback Superuser) -> Tahap 2 Kepala SPI
+      { id: 't-1', persetujuanId: 'ps-berjenjang-a', peranId: superuser.id, urutan: 1, namaTahap: SPI_NAMA_TAHAP_KETUA_TIM },
+      { id: 't-2', persetujuanId: 'ps-berjenjang-a', peranId: kepalaSpi.id, urutan: 2, namaTahap: 'Kepala SPI' },
+      // Penugasan B: Tahap 1 Ketua Tim Penugasan
+      { id: 't-3', persetujuanId: 'ps-ketua-b', peranId: superuser.id, urutan: 1, namaTahap: SPI_NAMA_TAHAP_KETUA_TIM },
+      // Penugasan A tanpa tahap Ketua Tim: langsung Kepala SPI
+      { id: 't-4', persetujuanId: 'ps-role-saja-a', peranId: kepalaSpi.id, urutan: 1, namaTahap: 'Kepala SPI' },
+    ],
+    log: [],
+    roles,
+  })
+
+  it('mengenali peran tim dan tahap Ketua Tim dengan tepat', () => {
+    expect(adalahPeranKetuaTim('Ketua Tim Audit')).toBe(true)
+    expect(adalahPeranKetuaTim('Ketua Tim')).toBe(true)
+    expect(adalahPeranKetuaTim('ketua  tim investigasi')).toBe(true)
+    expect(adalahPeranKetuaTim('Tim Audit')).toBe(false)
+    expect(adalahPeranKetuaTim('Tim QA')).toBe(false)
+    expect(adalahPeranKetuaTim('Inspektur Operasional Audit')).toBe(false)
+    expect(adalahTahapKetuaTim({ peranId: SPI_PERAN_KETUA_TIM_ID, namaTahap: '' })).toBe(true)
+    expect(adalahTahapKetuaTim({ peranId: superuser.id, namaTahap: SPI_NAMA_TAHAP_KETUA_TIM })).toBe(true)
+    expect(adalahTahapKetuaTim({ peranId: kepalaSpi.id, namaTahap: 'Kepala SPI' })).toBe(false)
+  })
+
+  it('Ketua Tim aktif penugasan A hanya melihat tahap Ketua Tim pada penugasan A, bukan penugasan B atau tahap role lain', () => {
+    const data = buatDataAlur()
+    const menunggu = susunMenungguKeputusan(data, {
+      hariIni: HARI_INI,
+      peran: auditorPelaksana,
+      bisaUbahPersetujuan: true,
+      pegawaiId: 'peg-ketua-a',
+      employeeName: 'Budi Santoso',
+    })
+    expect(menunggu.map((item) => item.persetujuanId)).toEqual(['ps-berjenjang-a'])
+    expect(menunggu[0].keterangan).toBe(`Tahap aktif: ${SPI_NAMA_TAHAP_KETUA_TIM}`)
+  })
+
+  it('pada alur berjenjang Ketua Tim -> Kepala SPI, Kepala SPI baru mendapat giliran setelah Ketua Tim menyetujui', () => {
+    const data = buatDataAlur()
+    const sebelumAccKetua = susunMenungguKeputusan(data, {
+      hariIni: HARI_INI,
+      peran: kepalaSpi,
+      bisaUbahPersetujuan: true,
+      pegawaiId: 'PEG-KEPALA',
+    })
+    // Sebelum tahap 1 (Ketua Tim) disetujui, Kepala SPI hanya melihat ps-role-saja-a
+    expect(sebelumAccKetua.map((item) => item.persetujuanId)).toEqual(['ps-role-saja-a'])
+
+    // Setelah Ketua Tim menyetujui tahap 1
+    data.log.push({
+      id: 'log-1',
+      persetujuanId: 'ps-berjenjang-a',
+      pembuat: 'Budi Santoso (Ketua Tim)',
+      keputusan: 20,
+      keputusanLabel: 'Disetujui',
+      tanggal: '2026-11-23',
+      waktuAsli: '2026-11-23',
+      tahap: 1,
+    })
+
+    const sesudahAccKetua = susunMenungguKeputusan(data, {
+      hariIni: HARI_INI,
+      peran: kepalaSpi,
+      bisaUbahPersetujuan: true,
+      pegawaiId: 'PEG-KEPALA',
+    })
+    expect(sesudahAccKetua.map((item) => item.persetujuanId)).toEqual(['ps-berjenjang-a', 'ps-role-saja-a'])
+
+    // Dan Ketua Tim tidak lagi melihat ps-berjenjang-a karena tahap aktif sudah di Kepala SPI
+    const ketuaSesudah = susunMenungguKeputusan(data, {
+      hariIni: HARI_INI,
+      peran: auditorPelaksana,
+      bisaUbahPersetujuan: true,
+      pegawaiId: 'PEG-KETUA-A',
+    })
+    expect(ketuaSesudah).toHaveLength(0)
+  })
+
+  it('anggota biasa (bukan Ketua Tim) tidak berwenang pada tahap Ketua Tim Penugasan', () => {
+    const data = buatDataAlur()
+    const res = wewenangTahapPersetujuan({
+      tahap: data.tahap[0],
+      peran: auditorPelaksana,
+      penugasan: data.penugasan[0],
+      pegawaiId: 'PEG-ANGGOTA-BIASA',
+      employeeName: 'Andi',
+    })
+    expect(res).toEqual({ boleh: false, lewatPeran: false, lewatKetuaTim: false, adalahTahapKetuaTim: true })
+  })
+
+  it('Superuser tetap berwenang pada tahap Ketua Tim Penugasan', () => {
+    const data = buatDataAlur()
+    const res = wewenangTahapPersetujuan({
+      tahap: data.tahap[0],
+      peran: superuser,
+      penugasan: data.penugasan[0],
+      pegawaiId: 'PEG-ADMIN',
+    })
+    expect(res).toEqual({ boleh: true, lewatPeran: true, lewatKetuaTim: false, adalahTahapKetuaTim: true })
+  })
+
+  it('cadangan pencocokan nama hanya aktif bila ketuaTimIds kosong', () => {
+    expect(adalahKetuaTimPenugasan({ ketuaTimNama: ['Budi Santoso'] }, null, 'budi   santoso')).toBe(true)
+    expect(adalahKetuaTimPenugasan({ ketuaTimIds: ['PEG-LAIN'], ketuaTimNama: ['Budi Santoso'] }, 'PEG-BUKAN', 'Budi Santoso')).toBe(false)
   })
 })

@@ -5,6 +5,9 @@ import {
 import { SPI_JENIS_DOKUMEN } from '../../application/spi/SpiApprovalService'
 import { spiApprovalService, spiDataService } from '../../infrastructure/container'
 import { SPI_KUNCI_UMUM, type AuditUniverseRecord, type PenugasanRecord, type RenstraItemRecord, type RenstraRecord } from '../../application/spi/spiTypes'
+import { ProcedureFlowchart, type FlowNode } from '../components/ProcedureFlowchart'
+import { paginateItems } from '../components/pagination'
+import { TablePagination } from '../components/TablePagination'
 import RenstraDetail from './RenstraDetail'
 import './SpiPages.css'
 import './RenstraTahunanPage.css'
@@ -38,6 +41,9 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
   const [saveError, setSaveError] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [tahunBaru, setTahunBaru] = useState('')
+  const [procOpen, setProcOpen] = useState(false)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(8)
   const [, setFlowVersion] = useState(0)
 
   const load = useCallback(async () => {
@@ -55,7 +61,7 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
       setAuditUniverse(listAu)
       setPenugasan(listTugas)
     } catch (err) {
-      setError(`Gagal memuat Renstra Tahunan: ${messageOf(err)}`)
+      setError(`Gagal memuat PKAIT (Program Kerja Audit Internal Tahunan): ${messageOf(err)}`)
     } finally {
       setLoading(false)
     }
@@ -72,6 +78,7 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
   }, [load])
 
   const sorted = useMemo(() => [...renstra].sort((a, b) => b.tahun - a.tahun), [renstra])
+  const pagedSorted = useMemo(() => paginateItems(sorted, page, pageSize), [sorted, page, pageSize])
   const selected = renstra.find((item) => item.id === detailId) ?? null
   const itemTerpilih = useMemo(() => items.filter((item) => item.renstraId === detailId), [items, detailId])
   // Cakupan yang sama dengan kartu "Renstra Tahunan" di halaman Alur Persetujuan.
@@ -101,7 +108,7 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
       return
     }
     if (renstra.some((item) => item.tahun === tahun)) {
-      setSaveError(`Renstra tahun ${tahun} sudah ada.`)
+      setSaveError(`PKAIT tahun ${tahun} sudah ada.`)
       return
     }
     setSaving(true)
@@ -111,7 +118,7 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
       setFormOpen(false)
       await load()
     } catch (err) {
-      setSaveError(`Gagal membuat Renstra: ${messageOf(err)}`)
+      setSaveError(`Gagal membuat PKAIT: ${messageOf(err)}`)
     } finally {
       setSaving(false)
     }
@@ -135,21 +142,19 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
 
   return (
     <div className="renstra-page">
-      <header className="renstra-head">
-        <h1>Renstra Tahunan</h1>
-        <p>Rencana audit tahunan per seksi. Setelah disetujui Kepala SPI, tiap rencana dijalankan menjadi penugasan.</p>
+      <header className="renstra-head renstra-head--row">
+        <div>
+          <h1>PKAIT (Program Kerja Audit Internal Tahunan)</h1>
+          <p>Rencana audit tahunan per seksi. Pilih tahun untuk melihat rincian rencana auditnya.</p>
+        </div>
+        {canEdit && (
+          <button type="button" className="renstra-new" onClick={bukaFormBaru} disabled={saving || formOpen}>
+            PKAIT tahun baru
+          </button>
+        )}
       </header>
 
       {error && <div className="renstra-alert" role="alert">{error}</div>}
-
-      <div className="renstra-bar">
-        <p>Pilih tahun untuk melihat rencana audit tahunannya.</p>
-        {canEdit && (
-          <button type="button" className="renstra-new" onClick={bukaFormBaru} disabled={saving || formOpen}>
-            Renstra tahun baru
-          </button>
-        )}
-      </div>
 
       {formOpen && (
         <div className="renstra-form">
@@ -161,7 +166,7 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
             onChange={(event) => setTahunBaru(event.target.value)}
           />
           <button type="button" className="renstra-btn" onClick={() => void simpanBaru()} disabled={saving}>
-            {saving ? 'Menyimpan…' : 'Buat Renstra'}
+            {saving ? 'Menyimpan…' : 'Buat PKAIT'}
           </button>
           <button type="button" className="renstra-btn" onClick={() => setFormOpen(false)} disabled={saving}>
             Batal
@@ -170,57 +175,59 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
         </div>
       )}
 
-      <section className="renstra-proc">
-        <h2>Prosedur persetujuan Renstra Tahunan</h2>
-        <p>
-          Diajukan dan disetujui bertahap sesuai urutan di bawah. Diagram ini mengikuti Alur Persetujuan dan akses
-          peran, sehingga ikut berubah bila prosedur diubah.
-        </p>
-        <div className="renstra-flow">
-          <div className="renstra-step renstra-step--draf">
-            <strong>1. Susun draf</strong>
-            <span>Status Draf · Auditor Tata Kelola</span>
-          </div>
-          <span className="renstra-arrow">→</span>
-          <div className="renstra-step renstra-step--ajukan">
-            <strong>2. Ajukan</strong>
-            <span>Status Proses pengajuan</span>
-          </div>
-          {flow.map((step, index) => (
-            <span className="renstra-flow__pair" key={step.id} style={{ display: 'contents' }}>
-              <span className="renstra-arrow">→</span>
-              <div className="renstra-step renstra-step--tahap">
-                <strong>Tahap {index + 1}: {step.peranPenyetuju}</strong>
-                <span>Meninjau dan memutuskan</span>
-              </div>
-            </span>
-          ))}
-          <span className="renstra-arrow">→</span>
-          <div className="renstra-step renstra-step--ok">
-            <strong>Disetujui</strong>
-            <span>Rencana dapat dijadikan penugasan</span>
-          </div>
-        </div>
-        <div className="renstra-reject">
-          <div className="renstra-reject__box"><strong>Ditolak</strong> di tahap mana pun</div>
-          <span className="renstra-arrow">→</span>
-          <span className="renstra-reject__text">
-            Status menjadi Ditolak dan Renstra dikembalikan ke penyusun untuk diperbaiki, lalu diajukan ulang dari
-            tahap 1.
-          </span>
-        </div>
-        <p className="renstra-after">
-          Setelah disetujui: buka Detail tahun terkait lalu pilih "Buat penugasan" pada tiap rencana.
-        </p>
-      </section>
+      <ProcedureFlowchart
+        title="Prosedur persetujuan PKAIT (Program Kerja Audit Internal Tahunan)"
+        summary={`Draf → Ajukan → ${flow.map((s) => s.peranPenyetuju).join(' → ') || 'Penyetuju'} → Disetujui`}
+        description="Diajukan dan disetujui bertahap sesuai urutan berikut. Diagram ini mengikuti Alur Persetujuan dan akses peran, sehingga otomatis menyesuaikan bila prosedur diubah."
+        open={procOpen}
+        onToggle={() => setProcOpen((v) => !v)}
+        nodes={[
+          {
+            id: 'draf',
+            badge: 'Penyusunan',
+            title: 'Susun draf PKAIT',
+            subtitle: 'Status Draf',
+            meta: 'Auditor Tata Kelola',
+            tone: 'slate',
+          },
+          {
+            id: 'ajukan',
+            badge: 'Pengajuan',
+            title: 'Ajukan persetujuan',
+            subtitle: 'Status Proses pengajuan',
+            meta: 'Menunggu tinjauan berjenjang',
+            tone: 'amber',
+          },
+          ...flow.map<FlowNode>((step, index) => ({
+            id: step.id,
+            badge: `Tahap ${index + 1}`,
+            title: step.peranPenyetuju,
+            subtitle: 'Meninjau dan memutuskan',
+            tone: index % 2 === 0 ? 'sky' : 'indigo',
+          })),
+          {
+            id: 'disetujui',
+            badge: 'Final',
+            title: 'Disetujui',
+            subtitle: 'Rencana dapat dijadikan penugasan',
+            tone: 'emerald',
+          },
+        ]}
+        rejectNote={{
+          label: 'Ditolak di tahap mana pun',
+          description: 'Status menjadi Ditolak dan PKAIT dikembalikan ke penyusun untuk diperbaiki, lalu diajukan ulang dari tahap 1.',
+        }}
+        footnote='Setelah disetujui: buka Detail tahun terkait lalu pilih "Buat penugasan" pada tiap rencana.'
+      />
 
       <section className="renstra-table">
+        <div className="spi-table-scroll spi-table-scroll--tall">
         <table>
           <thead>
             <tr><th>Tahun</th><th>Status</th><th>Aksi</th></tr>
           </thead>
           <tbody>
-            {sorted.map((item) => (
+            {pagedSorted.items.map((item) => (
               <tr key={item.id}>
                 <td className="renstra-year">{item.tahun}</td>
                 <td>
@@ -234,10 +241,19 @@ export default function RenstraTahunanPage({ canEdit, namaPeran }: RenstraTahuna
               </tr>
             ))}
             {sorted.length === 0 && (
-              <tr><td colSpan={3} className="renstra-empty">{loading ? 'Memuat…' : 'Belum ada Renstra.'}</td></tr>
+              <tr><td colSpan={3} className="renstra-empty">{loading ? 'Memuat…' : 'Belum ada PKAIT.'}</td></tr>
             )}
           </tbody>
         </table>
+        </div>
+        <TablePagination
+          totalItems={sorted.length}
+          page={pagedSorted.safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="tahun PKAIT"
+        />
       </section>
     </div>
   )

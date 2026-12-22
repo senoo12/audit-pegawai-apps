@@ -1,12 +1,19 @@
 import type { IOperationResult } from '@microsoft/power-apps/data'
-import type {
-  SpiApprovalPeran,
-  SpiApprovalRepository,
-  SpiApprovalScope,
-  SpiApprovalStep,
-  SpiTemplateFase,
-  SpiTemplateLangkah,
-  SpiTemplateLangkahEdit,
+import { KUNCI_EXTEND_DEADLINE, PREFIKS_LARANGAN_EXTEND } from '../../application/spi/penugasanExtend'
+import {
+  SPI_KUNCI_UMUM,
+  SPI_NAMA_TAHAP_KETUA_TIM,
+  SPI_PERAN_KETUA_TIM_ID,
+  SPI_PREFIKS_ATURAN_KETUA_TIM,
+  type SpiApprovalPeran,
+  type SpiApprovalRepository,
+  type SpiApprovalScope,
+  type SpiApprovalStep,
+  type SpiLaranganPengaju,
+  type SpiSalinanAlur,
+  type SpiTemplateFase,
+  type SpiTemplateLangkah,
+  type SpiTemplateLangkahEdit,
 } from '../../application/spi/spiTypes'
 import { Asdp_spi_templat_fasesService } from '../../generated/services/Asdp_spi_templat_fasesService'
 import { Asdp_spi_templat_langkahsService } from '../../generated/services/Asdp_spi_templat_langkahsService'
@@ -17,6 +24,10 @@ import {
 import type { Asdp_spi_alur_tahaps } from '../../generated/models/Asdp_spi_alur_tahapsModel'
 import type { Asdp_spi_perans } from '../../generated/models/Asdp_spi_peransModel'
 import { Asdp_spi_alur_tahapsService } from '../../generated/services/Asdp_spi_alur_tahapsService'
+import { Asdp_asdp_spi_larangan_pengajusService } from '../../generated/services/Asdp_asdp_spi_larangan_pengajusService'
+import type { Asdp_asdp_spi_larangan_pengajus } from '../../generated/models/Asdp_asdp_spi_larangan_pengajusModel'
+import { Asdp_spi_penugasan_alursService } from '../../generated/services/Asdp_spi_penugasan_alursService'
+import type { Asdp_spi_penugasan_alurs } from '../../generated/models/Asdp_spi_penugasan_alursModel'
 import { Asdp_spi_peransService } from '../../generated/services/Asdp_spi_peransService'
 
 function ensureSuccess<T>(result: IOperationResult<T>): T {
@@ -33,7 +44,19 @@ const ALUR_PENYETUJU = '_asdp_spi_peran_penyetuju_value' as const
 const ALUR_KUNCI = 'asdp_spi_kunci_blok' as const
 const PERAN_ID = 'asdp_spi_peranid' as const
 const PERAN_NAMA = 'asdp_spi_nama_peran' as const
+const PERAN_BAWAAN = 'asdp_spi_bawaan_sistem' as const
 const STATE = 'statecode' as const
+const SALINAN_ID = 'asdp_spi_penugasan_alurid' as const
+const SALINAN_ATURAN = 'asdp_spi_nama_aturan' as const
+const SALINAN_JENIS_DOK = 'asdp_jenisdokumen' as const
+const SALINAN_KUNCI = 'asdp_spi_kunci_blok' as const
+const SALINAN_URUTAN = 'asdp_spi_urutan_tahap' as const
+const SALINAN_PERAN = '_asdp_peranpenyetuju_value' as const
+const SALINAN_PENUGASAN = '_asdp_penugasan_value' as const
+const LARANGAN_ID = 'asdp_asdp_spi_larangan_pengajuid' as const
+const LARANGAN_ATURAN = 'asdp_asdp_spi_nama_aturan' as const
+const LARANGAN_JENIS_DOK = 'asdp_asdp_spi_jenis_dokumen' as const
+const LARANGAN_PERAN = '_asdp_asdp_spi_peran_value' as const
 
 function toChoiceOrNull(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null
@@ -41,8 +64,54 @@ function toChoiceOrNull(value: unknown): number | null {
   return Number.isFinite(num) && num > 0 ? num : null
 }
 
+function formatNamaAturanAlur(scope: SpiApprovalScope, urutan: number, adalahKetuaTim: boolean): string {
+  const dok = JenisDokumenChoice[scope.jenisDokumen as keyof typeof JenisDokumenChoice] ?? ''
+  const pen =
+    scope.jenisPenugasan === null
+      ? ''
+      : JenisPenugasanChoice[scope.jenisPenugasan as keyof typeof JenisPenugasanChoice] ?? ''
+  const dasar = `${dok}|${pen}|${scope.kunciBlok}|${urutan}`
+  return (adalahKetuaTim ? `${SPI_PREFIKS_ATURAN_KETUA_TIM}|${dasar}` : dasar).slice(0, 100)
+}
+
+function formatNamaAturanSalinan(item: SpiSalinanAlur, adalahKetuaTim: boolean): string {
+  const dok = JenisDokumenChoice[item.jenisDokumen as keyof typeof JenisDokumenChoice] ?? ''
+  const dasar = `${dok}|${item.kunciBlok}|${item.urutan}`
+  return (adalahKetuaTim ? `${SPI_PREFIKS_ATURAN_KETUA_TIM}|${dasar}` : dasar).slice(0, 100)
+}
+
+function adalahAturanKetuaTim(namaAturan: string | null | undefined): boolean {
+  return (namaAturan ?? '').startsWith(SPI_PREFIKS_ATURAN_KETUA_TIM)
+}
+
 /** Alur Tahap + nama Peran penyetuju, semuanya dari Dataverse. */
 export class DataverseSpiApprovalRepository implements SpiApprovalRepository {
+  private fallbackPeranIdCache: string | null = null
+
+  /**
+   * Lookup `asdp_spi_peran_penyetuju` wajib diisi di Dataverse. Untuk tahap dinamis
+   * `Ketua Tim Penugasan`, tautkan lookup ke peran bawaan sistem (Superuser) agar
+   * tidak pernah memberi wewenang tak sengaja ke peran non-admin, sementara penanda
+   * `[KETUA_TIM]` pada `asdp_spi_nama_aturan` menentukan perilaku di aplikasi.
+   */
+  private async resolveFallbackPeranId(): Promise<string> {
+    if (this.fallbackPeranIdCache) return this.fallbackPeranIdCache
+    const rows: Asdp_spi_perans[] =
+      ensureSuccess(
+        await Asdp_spi_peransService.getAll({
+          select: [PERAN_ID, PERAN_NAMA, PERAN_BAWAAN, STATE],
+          filter: `${STATE} eq 0`,
+        }),
+      ) ?? []
+    const pilih =
+      rows.find((row) => row[PERAN_BAWAAN] === true) ??
+      rows.find((row) => (row[PERAN_NAMA] ?? '').toLowerCase() === 'superuser') ??
+      rows[0]
+    if (!pilih) throw new Error('Belum ada peran aktif di tabel Peran SPI.')
+    this.fallbackPeranIdCache = pilih[PERAN_ID]
+    return this.fallbackPeranIdCache
+  }
+
   async load(): Promise<SpiApprovalStep[]> {
     const [alurResult, peranResult] = await Promise.all([
       Asdp_spi_alur_tahapsService.getAll({
@@ -60,7 +129,7 @@ export class DataverseSpiApprovalRepository implements SpiApprovalRepository {
         orderBy: [`${ALUR_URUTAN} asc`],
       }),
       Asdp_spi_peransService.getAll({
-        select: [PERAN_ID, PERAN_NAMA, STATE],
+        select: [PERAN_ID, PERAN_NAMA, PERAN_BAWAAN, STATE],
         filter: `${STATE} eq 0`,
       }),
     ])
@@ -70,18 +139,29 @@ export class DataverseSpiApprovalRepository implements SpiApprovalRepository {
     for (const row of peranRows) {
       peranById.set(row[PERAN_ID], row[PERAN_NAMA] ?? '')
     }
+    const fallback =
+      peranRows.find((row) => row[PERAN_BAWAAN] === true) ??
+      peranRows.find((row) => (row[PERAN_NAMA] ?? '').toLowerCase() === 'superuser') ??
+      peranRows[0]
+    if (fallback) this.fallbackPeranIdCache = fallback[PERAN_ID]
 
-    return (ensureSuccess(alurResult) ?? []).map((row: Asdp_spi_alur_tahaps) => ({
-      id: row[ALUR_ID],
-      namaAturan: row[ALUR_ATURAN] ?? '',
-      urutan: Number(row[ALUR_URUTAN] ?? 0),
-      jenisDokumen: Number(row[ALUR_JENIS_DOK]),
-      // Dataverse mengembalikan null (bukan undefined) untuk choice kosong; nilai choice selalu >= 10.
-      jenisPenugasan: toChoiceOrNull(row[ALUR_JENIS_PENUGASAN]),
-      peranPenyetuju: peranById.get(row[ALUR_PENYETUJU] ?? '') ?? 'Peran tidak ditemukan',
-      peranId: row[ALUR_PENYETUJU] ?? '',
-      kunciBlok: row[ALUR_KUNCI] ?? '',
-    }))
+    return (ensureSuccess(alurResult) ?? []).map((row: Asdp_spi_alur_tahaps) => {
+      const namaAturan = row[ALUR_ATURAN] ?? ''
+      const isKetuaTim = adalahAturanKetuaTim(namaAturan)
+      return {
+        id: row[ALUR_ID],
+        namaAturan,
+        urutan: Number(row[ALUR_URUTAN] ?? 0),
+        jenisDokumen: Number(row[ALUR_JENIS_DOK]),
+        // Dataverse mengembalikan null (bukan undefined) untuk choice kosong; nilai choice selalu >= 10.
+        jenisPenugasan: toChoiceOrNull(row[ALUR_JENIS_PENUGASAN]),
+        peranPenyetuju: isKetuaTim
+          ? SPI_NAMA_TAHAP_KETUA_TIM
+          : (peranById.get(row[ALUR_PENYETUJU] ?? '') ?? 'Peran tidak ditemukan'),
+        peranId: isKetuaTim ? SPI_PERAN_KETUA_TIM_ID : (row[ALUR_PENYETUJU] ?? ''),
+        kunciBlok: row[ALUR_KUNCI] ?? '',
+      }
+    })
   }
 
   async loadRoles(): Promise<SpiApprovalPeran[]> {
@@ -151,31 +231,114 @@ export class DataverseSpiApprovalRepository implements SpiApprovalRepository {
     return { fases, langkahs }
   }
 
+  async loadSalinanAlur(penugasanId: string): Promise<SpiSalinanAlur[]> {
+    const result = await Asdp_spi_penugasan_alursService.getAll({
+      select: [SALINAN_ID, SALINAN_ATURAN, SALINAN_JENIS_DOK, SALINAN_KUNCI, SALINAN_URUTAN, SALINAN_PERAN, STATE],
+      filter: `${STATE} eq 0 and ${SALINAN_PENUGASAN} eq ${penugasanId}`,
+      orderBy: [`${SALINAN_URUTAN} asc`],
+    })
+    return (ensureSuccess(result) ?? []).map((row: Asdp_spi_penugasan_alurs) => {
+      const isKetuaTim = adalahAturanKetuaTim(row[SALINAN_ATURAN])
+      return {
+        jenisDokumen: Number(row[SALINAN_JENIS_DOK]),
+        kunciBlok: row[SALINAN_KUNCI] ?? '',
+        urutan: Number(row[SALINAN_URUTAN] ?? 0),
+        peranId: isKetuaTim ? SPI_PERAN_KETUA_TIM_ID : (row[SALINAN_PERAN] ?? ''),
+      }
+    })
+  }
+
+  async simpanSalinanAlur(penugasanId: string, baris: SpiSalinanAlur[]): Promise<void> {
+    const lama = ensureSuccess(await Asdp_spi_penugasan_alursService.getAll({
+      select: [SALINAN_ID, STATE],
+      filter: `${STATE} eq 0 and ${SALINAN_PENUGASAN} eq ${penugasanId}`,
+    })) ?? []
+    for (const row of lama as Asdp_spi_penugasan_alurs[]) {
+      ensureSuccess(await Asdp_spi_penugasan_alursService.delete(row[SALINAN_ID]))
+    }
+    for (const item of baris) {
+      const isKetuaTim = item.peranId === SPI_PERAN_KETUA_TIM_ID
+      const bindPeranId = isKetuaTim ? await this.resolveFallbackPeranId() : item.peranId
+      ensureSuccess(
+        await Asdp_spi_penugasan_alursService.create({
+          asdp_spi_nama_aturan: formatNamaAturanSalinan(item, isKetuaTim),
+          asdp_jenisdokumen: item.jenisDokumen as Asdp_spi_penugasan_alurs['asdp_jenisdokumen'],
+          asdp_spi_kunci_blok: item.kunciBlok,
+          asdp_spi_urutan_tahap: item.urutan,
+          'asdp_Penugasan@odata.bind': `/asdp_spi_penugasans(${penugasanId})`,
+          'asdp_Peranpenyetuju@odata.bind': `/asdp_spi_perans(${bindPeranId})`,
+          statecode: 0,
+        }),
+      )
+    }
+  }
+
+  async loadLarangan(): Promise<SpiLaranganPengaju[]> {
+    const result = await Asdp_asdp_spi_larangan_pengajusService.getAll({
+      select: [LARANGAN_ID, LARANGAN_ATURAN, LARANGAN_JENIS_DOK, LARANGAN_PERAN, STATE],
+      filter: `${STATE} eq 0`,
+    })
+    return (ensureSuccess(result) ?? []).map((row: Asdp_asdp_spi_larangan_pengajus) => {
+      const namaAturan = row[LARANGAN_ATURAN] ?? ''
+      const kunciBlok = namaAturan.startsWith(PREFIKS_LARANGAN_EXTEND) ? KUNCI_EXTEND_DEADLINE : SPI_KUNCI_UMUM
+      return {
+        id: row[LARANGAN_ID],
+        jenisDokumen: Number(row[LARANGAN_JENIS_DOK]),
+        peranId: row[LARANGAN_PERAN] ?? '',
+        kunciBlok,
+      }
+    })
+  }
+
+  async createLarangan(jenisDokumen: number, peranId: string, kunciBlok: string = SPI_KUNCI_UMUM): Promise<void> {
+    const dok = JenisDokumenChoice[jenisDokumen as keyof typeof JenisDokumenChoice] ?? ''
+    const namaAturan =
+      kunciBlok === KUNCI_EXTEND_DEADLINE
+        ? `${PREFIKS_LARANGAN_EXTEND}|Larangan pengaju|Extend Deadline`
+        : `Larangan pengaju|${dok}`
+    ensureSuccess(
+      await Asdp_asdp_spi_larangan_pengajusService.create({
+        asdp_asdp_spi_nama_aturan: namaAturan.slice(0, 200),
+        asdp_asdp_spi_jenis_dokumen: jenisDokumen as Asdp_asdp_spi_larangan_pengajus['asdp_asdp_spi_jenis_dokumen'],
+        'asdp_asdp_spi_peran@odata.bind': `/asdp_spi_perans(${peranId})`,
+        statecode: 0,
+      }),
+    )
+  }
+
+  async deleteLarangan(id: string): Promise<void> {
+    ensureSuccess(await Asdp_asdp_spi_larangan_pengajusService.delete(id))
+  }
+
   async createStep(scope: SpiApprovalScope, urutan: number, peranId: string): Promise<void> {
-    const dok = JenisDokumenChoice[scope.jenisDokumen as keyof typeof JenisDokumenChoice] ?? ''
-    const pen =
-      scope.jenisPenugasan === null
-        ? ''
-        : JenisPenugasanChoice[scope.jenisPenugasan as keyof typeof JenisPenugasanChoice] ?? ''
+    const isKetuaTim = peranId === SPI_PERAN_KETUA_TIM_ID
+    const bindPeranId = isKetuaTim ? await this.resolveFallbackPeranId() : peranId
     ensureSuccess(
       await Asdp_spi_alur_tahapsService.create({
-        asdp_spi_nama_aturan: `${dok}|${pen}|${scope.kunciBlok}|${urutan}`.slice(0, 100),
+        asdp_spi_nama_aturan: formatNamaAturanAlur(scope, urutan, isKetuaTim),
         asdp_spi_jenis_dokumen: scope.jenisDokumen as Asdp_spi_alur_tahaps['asdp_spi_jenis_dokumen'],
         ...(scope.jenisPenugasan === null
           ? {}
           : { asdp_spi_jenis_penugasan: scope.jenisPenugasan as Asdp_spi_alur_tahaps['asdp_spi_jenis_penugasan'] }),
         asdp_spi_kunci_blok: scope.kunciBlok,
         asdp_spi_urutan_tahap: urutan,
-        'asdp_spi_peran_penyetuju@odata.bind': `/asdp_spi_perans(${peranId})`,
+        'asdp_spi_peran_penyetuju@odata.bind': `/asdp_spi_perans(${bindPeranId})`,
         statecode: 0,
       }),
     )
   }
 
-  async updateStepRole(id: string, peranId: string): Promise<void> {
+  async updateStepRole(
+    id: string,
+    peranId: string,
+    meta?: { scope: SpiApprovalScope; urutan: number },
+  ): Promise<void> {
+    const isKetuaTim = peranId === SPI_PERAN_KETUA_TIM_ID
+    const bindPeranId = isKetuaTim ? await this.resolveFallbackPeranId() : peranId
     ensureSuccess(
       await Asdp_spi_alur_tahapsService.update(id, {
-        'asdp_spi_peran_penyetuju@odata.bind': `/asdp_spi_perans(${peranId})`,
+        'asdp_spi_peran_penyetuju@odata.bind': `/asdp_spi_perans(${bindPeranId})`,
+        ...(meta ? { asdp_spi_nama_aturan: formatNamaAturanAlur(meta.scope, meta.urutan, isKetuaTim) } : {}),
       }),
     )
   }

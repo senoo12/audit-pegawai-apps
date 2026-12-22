@@ -4,6 +4,8 @@ import { isAllowedEmailDomain } from '../../config/authConfig'
 import type { AccountReferences } from '../../application/accounts/AccountAdminRepository'
 import { peranEfektifIds } from '../../application/accounts/effectiveRoles'
 import { accountService } from '../../infrastructure/container'
+import { paginateItems } from '../components/pagination'
+import { TablePagination } from '../components/TablePagination'
 import './EmployeeAccountsPage.css'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -46,7 +48,7 @@ function accountLabel(account: AccountRecord): string {
  * Halaman Data Akun: kelola akun login pegawai (tanpa password/hash).
  * Identitas pengguna berasal dari SSO host Power Apps, bukan kredensial lokal.
  */
-export default function EmployeeAccountsPage() {
+export default function EmployeeAccountsPage({ canEdit = true }: { canEdit?: boolean }) {
   const [accounts, setAccounts] = useState<AccountRecord[]>([])
   const [refs, setRefs] = useState<AccountReferences>(NO_REFERENCES)
   const [loading, setLoading] = useState(true)
@@ -65,6 +67,8 @@ export default function EmployeeAccountsPage() {
 
   /** Id akun yang statusnya sedang diubah lewat toggle. */
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -110,6 +114,7 @@ export default function EmployeeAccountsPage() {
   const activeCount = accounts.filter((account) => account.status === STATUS_ACTIVE).length
 
   const openCreate = () => {
+    if (!canEdit) return
     setEditingId(null)
     setForm(EMPTY_FORM)
     setFormErrors({})
@@ -118,6 +123,7 @@ export default function EmployeeAccountsPage() {
   }
 
   const openEdit = (account: AccountRecord) => {
+    if (!canEdit) return
     setEditingId(account.id)
     setForm({
       employeeId: account.employeeId ?? '',
@@ -163,6 +169,7 @@ export default function EmployeeAccountsPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
+    if (!canEdit) return
     if (!validate()) return
 
     setSaving(true)
@@ -196,7 +203,7 @@ export default function EmployeeAccountsPage() {
   }
 
   const handleToggleStatus = async (account: AccountRecord) => {
-    if (togglingId) return
+    if (!canEdit || togglingId) return
     const next = account.status === STATUS_ACTIVE ? STATUS_INACTIVE : STATUS_ACTIVE
     setTogglingId(account.id)
     setError(null)
@@ -223,7 +230,7 @@ export default function EmployeeAccountsPage() {
   }
 
   const handleDelete = async () => {
-    if (!deleteTarget) return
+    if (!canEdit || !deleteTarget) return
     setDeleting(true)
     try {
       await accountService.remove(deleteTarget.id)
@@ -250,14 +257,16 @@ export default function EmployeeAccountsPage() {
           </p>
         </div>
         <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openCreate}
-            disabled={loading}
-          >
-            + Tambah Akun Pegawai
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={openCreate}
+              disabled={loading}
+            >
+              + Tambah Akun Pegawai
+            </button>
+          )}
         </div>
       </header>
 
@@ -284,9 +293,12 @@ export default function EmployeeAccountsPage() {
           <div className="state" role="status">Memuat data akun…</div>
         ) : accounts.length === 0 ? (
           <div className="state">
-            Belum ada akun pegawai. Klik “+ Tambah Akun Pegawai” untuk memulai.
+            {canEdit
+              ? 'Belum ada akun pegawai. Klik “+ Tambah Akun Pegawai” untuk memulai.'
+              : 'Belum ada akun pegawai.'}
           </div>
         ) : (
+          <>
           <div className="table-wrap">
             <table className="accounts-table">
               <thead>
@@ -297,11 +309,11 @@ export default function EmployeeAccountsPage() {
                   <th>Jabatan</th>
                   <th>Peran</th>
                   <th>Account Status</th>
-                  <th className="col-actions">Aksi</th>
+                  {canEdit && <th className="col-actions">Aksi</th>}
                 </tr>
               </thead>
               <tbody>
-                {accounts.map((account) => {
+                {paginateItems(accounts, page, pageSize).items.map((account) => {
                   const names = account.roleNames ?? []
                   const active = account.status === STATUS_ACTIVE
                   const busy = togglingId === account.id
@@ -329,9 +341,9 @@ export default function EmployeeAccountsPage() {
                           role="switch"
                           aria-checked={active}
                           aria-label={`${active ? 'Nonaktifkan' : 'Aktifkan'} akun ${accountLabel(account)}`}
-                          title={active ? 'Nonaktifkan akun' : 'Aktifkan akun'}
+                          title={canEdit ? (active ? 'Nonaktifkan akun' : 'Aktifkan akun') : (active ? 'Aktif' : 'Nonaktif')}
                           onClick={() => void handleToggleStatus(account)}
-                          disabled={togglingId !== null}
+                          disabled={!canEdit || togglingId !== null}
                         >
                           <span className="acc-toggle__track" aria-hidden="true">
                             <span className="acc-toggle__thumb" />
@@ -341,24 +353,35 @@ export default function EmployeeAccountsPage() {
                           </span>
                         </button>
                       </td>
-                      <td className="col-actions">
-                        <button type="button" className="btn btn-ghost" onClick={() => openEdit(account)}>
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-danger"
-                          onClick={() => setDeleteTarget(account)}
-                        >
-                          Hapus
-                        </button>
-                      </td>
+                      {canEdit && (
+                        <td className="col-actions">
+                          <button type="button" className="btn btn-ghost" onClick={() => openEdit(account)}>
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-danger"
+                            onClick={() => setDeleteTarget(account)}
+                          >
+                            Hapus
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   )
                 })}
               </tbody>
             </table>
           </div>
+          <TablePagination
+            totalItems={accounts.length}
+            page={paginateItems(accounts, page, pageSize).safePage}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="akun"
+          />
+          </>
         )}
       </div>
 
@@ -388,7 +411,7 @@ export default function EmployeeAccountsPage() {
                 type="email"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                placeholder="nama@asdp.co.id"
+                placeholder="nama@asdp.id"
               />
               <span className="hint">Email yang dipakai pegawai untuk login.</span>
               {formErrors.email && <span className="field-error">{formErrors.email}</span>}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { SPI_LEVEL, SPI_PAGES, type SpiRole } from '../../application/spi/spiTypes'
+import { riwayatKonfigurasiService } from '../../application/spi/RiwayatKonfigurasiService'
 import { spiAccessService, spiApprovalService } from '../../infrastructure/container'
 
 interface PeranAksesPanelProps {
@@ -16,11 +17,11 @@ interface BarisAkses {
 }
 
 const BARIS: BarisAkses[] = [
+  { label: 'Data Akun', halaman: SPI_PAGES.dataAkun },
   { label: 'Beranda', halaman: SPI_PAGES.beranda },
-  { label: 'Renstra Tahunan', halaman: SPI_PAGES.renstra },
+  { label: 'PKAIT (Program Kerja Audit Internal Tahunan)', halaman: SPI_PAGES.renstra },
   { label: 'Audit Universe', halaman: SPI_PAGES.auditUniverse },
   { label: 'Penugasan', halaman: SPI_PAGES.penugasan },
-  { label: 'Temuan & Tindak Lanjut', halaman: SPI_PAGES.temuan },
   { label: 'Berkas Audit', halaman: SPI_PAGES.berkas },
   { label: 'Persetujuan', halaman: SPI_PAGES.persetujuan },
   { label: 'Alur Persetujuan', halaman: SPI_PAGES.alur },
@@ -33,6 +34,13 @@ const NAMA_JEMBATAN = ['Auditor Tata Kelola', 'Auditor Pelaksana Audit']
 
 function messageOf(error: unknown): string {
   return error instanceof Error && error.message ? error.message : String(error)
+}
+
+function labelLevel(level: number, yaTidak?: boolean): string {
+  if (yaTidak) return level > 0 ? 'Ya' : 'Tidak'
+  if (level === SPI_LEVEL.ubah) return 'Ubah'
+  if (level === SPI_LEVEL.lihat) return 'Lihat'
+  return 'Tidak ada'
 }
 
 export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesPanelProps) {
@@ -104,7 +112,24 @@ export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesP
       if (!window.confirm(`"${target.nama}" dipakai untuk mencocokkan akun lama yang belum punya baris Pegawai. Mengganti namanya dapat membuat akun itu kehilangan akses. Lanjutkan?`)) return
     }
     const ok = await run(() => (target ? spiAccessService.ubahNamaPeran(target, nama) : spiAccessService.buatPeran(nama)))
-    if (ok) setNamaForm(null)
+    if (ok) {
+      if (target) {
+        riwayatKonfigurasiService.catat({
+          area: 'Peran & Akses',
+          aksi: 'Ubah nama peran',
+          ringkasan: `Nama peran diubah: ${target.nama} → ${nama}`,
+          detail: [{ label: 'Nama peran', sebelum: target.nama, sesudah: nama }],
+        })
+      } else {
+        riwayatKonfigurasiService.catat({
+          area: 'Peran & Akses',
+          aksi: 'Tambah peran',
+          ringkasan: `Peran baru ditambahkan: ${nama}`,
+          detail: [{ label: 'Peran baru', sesudah: nama }],
+        })
+      }
+      setNamaForm(null)
+    }
   }
 
   const hapus = (role: SpiRole) => {
@@ -123,7 +148,19 @@ export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesP
       return tolak(`Peran "${role.nama}" tidak bisa dihapus karena masih dipetakan ke ${jabatan} jabatan. Lepas pemetaannya dulu.`)
     }
     if (!window.confirm(`Hapus peran "${role.nama}" beserta seluruh aturan aksesnya?`)) return
-    void run(() => spiAccessService.hapusPeran(role))
+    void run(() => spiAccessService.hapusPeran(role)).then((ok) => {
+      if (ok) {
+        riwayatKonfigurasiService.catat({
+          area: 'Peran & Akses',
+          aksi: 'Hapus peran',
+          ringkasan: `Peran "${role.nama}" dihapus beserta aturan aksesnya`,
+          detail: [
+            { label: 'Peran dihapus', sebelum: role.nama },
+            { label: 'Dampak', keterangan: 'Seluruh aturan akses halaman milik peran ini ikut dihapus' },
+          ],
+        })
+      }
+    })
   }
 
   return (
@@ -137,6 +174,7 @@ export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesP
         Superuser selalu beraksesnya penuh.
       </p>
 
+      <div className="pp-akses-grid">
       <section className="pp-card pp-matriks">
         <table className="pp-table">
           <thead>
@@ -159,7 +197,28 @@ export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesP
                         value={baris.yaTidak ? (level > 0 ? SPI_LEVEL.ubah : SPI_LEVEL.tidakAda) : level}
                         disabled={!canEdit || busy}
                         aria-label={`${baris.label} untuk ${role.nama}`}
-                        onChange={(e) => void run(() => spiAccessService.aturLevel(role, baris.halaman, Number(e.target.value)))}
+                        onChange={(e) => {
+                          const baru = Number(e.target.value)
+                          const lama = baris.yaTidak ? (level > 0 ? SPI_LEVEL.ubah : SPI_LEVEL.tidakAda) : level
+                          void run(() => spiAccessService.aturLevel(role, baris.halaman, baru)).then((ok) => {
+                            if (ok) {
+                              riwayatKonfigurasiService.catat({
+                                area: 'Peran & Akses',
+                                aksi: 'Ubah hak akses',
+                                ringkasan: `Hak akses ${baris.label} untuk ${role.nama} diubah`,
+                                detail: [
+                                  { label: 'Peran', keterangan: role.nama },
+                                  { label: 'Halaman / fitur', keterangan: baris.label },
+                                  {
+                                    label: 'Tingkat akses',
+                                    sebelum: labelLevel(lama, baris.yaTidak),
+                                    sesudah: labelLevel(baru, baris.yaTidak),
+                                  },
+                                ],
+                              })
+                            }
+                          })
+                        }}
                       >
                         {baris.yaTidak ? (
                           <>
@@ -221,6 +280,7 @@ export default function PeranAksesPanel({ canEdit, onAksesBerubah }: PeranAksesP
           ))}
         </ul>
       </section>
+      </div>
 
       {namaForm && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label={namaForm.role ? 'Ubah nama peran' : 'Tambah peran'}>

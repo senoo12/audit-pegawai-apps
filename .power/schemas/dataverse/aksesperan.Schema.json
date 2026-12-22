@@ -37,7 +37,8 @@
             "Persetujuan",
             "Alur Persetujuan",
             "Pengaturan Prosedur",
-            "Generate Draf AI"
+            "Generate Draf AI",
+            "Data Akun"
           ],
           "x-ms-enum-values": [
             10,
@@ -49,9 +50,11 @@
             70,
             80,
             90,
-            100
+            100,
+            110
           ],
           "Color": [
+            null,
             null,
             null,
             null,

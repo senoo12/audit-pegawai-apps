@@ -30,6 +30,7 @@ const AKSES_ATURAN = 'asdp_spi_nama_aturan' as const
 const AKSES_PERAN = '_asdp_spi_peran_value' as const
 const AKSES_HALAMAN = 'asdp_spi_halaman' as const
 const AKSES_LEVEL = 'asdp_spi_level' as const
+const PEGAWAI_ID = 'asdp_spi_pegawaiid' as const
 const PEGAWAI_EMAIL = 'asdp_spi_email_login' as const
 const PEGAWAI_PERAN = '_asdp_spi_peran_aplikasi_value' as const
 const PEGAWAI_JABATAN = '_asdp_spi_jabatan_value' as const
@@ -50,7 +51,7 @@ export class DataverseSpiAccessRepository implements SpiAccessRepository {
         filter: `${STATE} eq 0`,
       }),
       Asdp_spi_pegawaisService.getAll({
-        select: [PEGAWAI_EMAIL, PEGAWAI_PERAN, PEGAWAI_JABATAN, PEGAWAI_AKTIF, STATE],
+        select: [PEGAWAI_ID, PEGAWAI_EMAIL, PEGAWAI_PERAN, PEGAWAI_JABATAN, PEGAWAI_AKTIF, STATE],
       }),
     ])
 
@@ -72,8 +73,9 @@ export class DataverseSpiAccessRepository implements SpiAccessRepository {
 
     const identitasPeran = ((ensureSuccess(pegawaiResult) ?? []) as Asdp_spi_pegawais[])
       .filter((row) => Number(row[STATE]) === 0 && row[PEGAWAI_AKTIF] !== false)
-      .filter((row) => Boolean(row[PEGAWAI_EMAIL] && (row[PEGAWAI_PERAN] || row[PEGAWAI_JABATAN])))
+      .filter((row) => Boolean(row[PEGAWAI_PERAN] || row[PEGAWAI_JABATAN]))
       .map((row) => ({
+        pegawaiId: row[PEGAWAI_ID] ?? undefined,
         email: row[PEGAWAI_EMAIL] ?? '',
         peranId: row[PEGAWAI_PERAN] ?? '',
         jabatanId: row[PEGAWAI_JABATAN] ?? undefined,

@@ -9,21 +9,27 @@ import type {
   TahapPersetujuanBeranda,
   TemuanBeranda,
 } from '../../application/spi/berandaTypes'
+import { adalahPeranKetuaTim } from '../../application/spi/berandaCalculator'
+import { PREFIKS_HAPUS } from '../../application/spi/persetujuanPreview'
 import { Asdp_spi_penugasansasdp_spi_status_persetujuan } from '../../generated/models/Asdp_spi_penugasansModel'
 import { Asdp_spi_persetujuan_logsasdp_spi_keputusan } from '../../generated/models/Asdp_spi_persetujuan_logsModel'
 import { Asdp_spi_temuansasdp_spi_status, Asdp_spi_temuansasdp_spi_tingkat_risiko } from '../../generated/models/Asdp_spi_temuansModel'
 import type { Asdp_spi_langkahs } from '../../generated/models/Asdp_spi_langkahsModel'
 import type { Asdp_spi_penugasans } from '../../generated/models/Asdp_spi_penugasansModel'
+import type { Asdp_spi_peran_tims } from '../../generated/models/Asdp_spi_peran_timsModel'
 import type { Asdp_spi_persetujuan_logs } from '../../generated/models/Asdp_spi_persetujuan_logsModel'
 import type { Asdp_spi_persetujuan_tahaps } from '../../generated/models/Asdp_spi_persetujuan_tahapsModel'
 import type { Asdp_spi_persetujuans } from '../../generated/models/Asdp_spi_persetujuansModel'
 import type { Asdp_spi_temuans } from '../../generated/models/Asdp_spi_temuansModel'
+import type { Asdp_spi_tim_penugasans } from '../../generated/models/Asdp_spi_tim_penugasansModel'
 import { Asdp_spi_langkahsService } from '../../generated/services/Asdp_spi_langkahsService'
 import { Asdp_spi_penugasansService } from '../../generated/services/Asdp_spi_penugasansService'
+import { Asdp_spi_peran_timsService } from '../../generated/services/Asdp_spi_peran_timsService'
 import { Asdp_spi_persetujuan_logsService } from '../../generated/services/Asdp_spi_persetujuan_logsService'
 import { Asdp_spi_persetujuan_tahapsService } from '../../generated/services/Asdp_spi_persetujuan_tahapsService'
 import { Asdp_spi_persetujuansService } from '../../generated/services/Asdp_spi_persetujuansService'
 import { Asdp_spi_temuansService } from '../../generated/services/Asdp_spi_temuansService'
+import { Asdp_spi_tim_penugasansService } from '../../generated/services/Asdp_spi_tim_penugasansService'
 
 function ensureSuccess<T>(result: IOperationResult<T>): T {
   if (!result.success) throw new Error(result.error?.message || 'Operasi Dataverse gagal.')
@@ -70,6 +76,7 @@ const SETUJU_PENUGASAN = '_asdp_spi_penugasan_value' as const
 const SETUJU_TEMUAN = '_asdp_spi_temuan_value' as const
 const SETUJU_RENSTRA = '_asdp_spi_renstra_value' as const
 const SETUJU_VERSI = '_asdp_spi_universe_versi_value' as const
+const SETUJU_LANGKAH_WAKIL = '_asdp_spi_langkah_wakil_value' as const
 const TAHAP_ID = 'asdp_spi_persetujuan_tahapid' as const
 const TAHAP_PERESETUJUAN = '_asdp_spi_persetujuan_value' as const
 const TAHAP_PERAN = '_asdp_spi_peran_penyetuju_value' as const
@@ -79,8 +86,19 @@ const LOG_ID = 'asdp_spi_persetujuan_logid' as const
 const LOG_PERESETUJUAN = '_asdp_spi_persetujuan_value' as const
 const LOG_PEMBUAT = 'asdp_spi_pembuat_asli' as const
 const LOG_KEPUTUSAN = 'asdp_spi_keputusan' as const
+const LOG_TAHAP = 'asdp_spi_tahap' as const
+const LOG_CATATAN = 'asdp_spi_catatan' as const
 const LOG_TANGGAL = 'asdp_spi_tanggal' as const
 const LOG_WAKTU_ASLI = 'asdp_spi_waktu_asli' as const
+const LOG_CREATEDON = 'createdon' as const
+const TIM_ID = 'asdp_spi_tim_penugasanid' as const
+const TIM_NAMA = 'asdp_spi_nama_anggota' as const
+const TIM_PENUGASAN = '_asdp_spi_penugasan_value' as const
+const TIM_PEGAWAI = '_asdp_spi_pegawai_value' as const
+const TIM_PERAN = '_asdp_spi_peran_tim_value' as const
+const PERANTIM_ID = 'asdp_spi_peran_timid' as const
+const PERANTIM_NAMA = 'asdp_spi_nama_peran_tim' as const
+const RIWAYAT_HAPUS_KEY = 'asdp_spi_riwayat_penghapusan_penugasan'
 
 /**
  * Setiap tabel dibaca tepat sekali lewat `getAll`. Perhitungan Beranda
@@ -89,58 +107,78 @@ const LOG_WAKTU_ASLI = 'asdp_spi_waktu_asli' as const
  */
 export class DataverseBerandaRepository implements BerandaRepository {
   async load(): Promise<BerandaData> {
-    const [penugasanResult, langkahResult, temuanResult, persetujuanResult, tahapResult, logResult] =
-      await Promise.all([
-        Asdp_spi_penugasansService.getAll({
-          select: [PENUGASAN_ID, PENUGASAN_NAMA, PENUGASAN_MULAI, PENUGASAN_SELESAI, PENUGASAN_STATUS, STATE],
-        }),
-        Asdp_spi_langkahsService.getAll({
-          select: [
-            LANGKAH_ID,
-            LANGKAH_PENUGASAN,
-            LANGKAH_KODE,
-            LANGKAH_NAMA,
-            LANGKAH_FASE,
-            LANGKAH_RENCANA,
-            LANGKAH_REALISASI,
-            LANGKAH_STATUS,
-            LANGKAH_URUTAN_FASE,
-            LANGKAH_URUTAN,
-            STATE,
-          ],
-        }),
-        Asdp_spi_temuansService.getAll({
-          select: [TEMUAN_ID, TEMUAN_KODE, TEMUAN_JUDUL, TEMUAN_TARGET, TEMUAN_STATUS, TEMUAN_RISIKO, TEMUAN_PENUGASAN, STATE],
-        }),
-        Asdp_spi_persetujuansService.getAll({
-          select: [
-            SETUJU_ID,
-            SETUJU_JUDUL,
-            SETUJU_JENIS,
-            SETUJU_STATUS,
-            SETUJU_TANGGAL,
-            SETUJU_PENUGASAN,
-            SETUJU_TEMUAN,
-            SETUJU_RENSTRA,
-            SETUJU_VERSI,
-            STATE,
-          ],
-        }),
-        Asdp_spi_persetujuan_tahapsService.getAll({
-          select: [TAHAP_ID, TAHAP_PERESETUJUAN, TAHAP_PERAN, TAHAP_URUTAN, TAHAP_NAMA, STATE],
-        }),
-        Asdp_spi_persetujuan_logsService.getAll({
-          select: [
-            LOG_ID,
-            LOG_PERESETUJUAN,
-            LOG_PEMBUAT,
-            LOG_KEPUTUSAN,
-            LOG_TANGGAL,
-            LOG_WAKTU_ASLI,
-            STATE,
-          ],
-        }),
-      ])
+    const [
+      penugasanResult,
+      langkahResult,
+      temuanResult,
+      persetujuanResult,
+      tahapResult,
+      logResult,
+      timResult,
+      peranTimResult,
+    ] = await Promise.all([
+      Asdp_spi_penugasansService.getAll({
+        select: [PENUGASAN_ID, PENUGASAN_NAMA, PENUGASAN_MULAI, PENUGASAN_SELESAI, PENUGASAN_STATUS, STATE, 'modifiedon'],
+      }),
+      Asdp_spi_langkahsService.getAll({
+        select: [
+          LANGKAH_ID,
+          LANGKAH_PENUGASAN,
+          LANGKAH_KODE,
+          LANGKAH_NAMA,
+          LANGKAH_FASE,
+          LANGKAH_RENCANA,
+          LANGKAH_REALISASI,
+          LANGKAH_STATUS,
+          LANGKAH_URUTAN_FASE,
+          LANGKAH_URUTAN,
+          STATE,
+        ],
+      }),
+      Asdp_spi_temuansService.getAll({
+        select: [TEMUAN_ID, TEMUAN_KODE, TEMUAN_JUDUL, TEMUAN_TARGET, TEMUAN_STATUS, TEMUAN_RISIKO, TEMUAN_PENUGASAN, STATE],
+      }),
+      Asdp_spi_persetujuansService.getAll({
+        select: [
+          SETUJU_ID,
+          SETUJU_JUDUL,
+          SETUJU_JENIS,
+          SETUJU_STATUS,
+          SETUJU_TANGGAL,
+          SETUJU_PENUGASAN,
+          SETUJU_TEMUAN,
+          SETUJU_RENSTRA,
+          SETUJU_VERSI,
+          SETUJU_LANGKAH_WAKIL,
+          STATE,
+        ],
+      }),
+      Asdp_spi_persetujuan_tahapsService.getAll({
+        select: [TAHAP_ID, TAHAP_PERESETUJUAN, TAHAP_PERAN, TAHAP_URUTAN, TAHAP_NAMA, STATE],
+      }),
+      Asdp_spi_persetujuan_logsService.getAll({
+        select: [
+          LOG_ID,
+          LOG_PERESETUJUAN,
+          LOG_PEMBUAT,
+          LOG_KEPUTUSAN,
+          LOG_TAHAP,
+          LOG_CATATAN,
+          LOG_TANGGAL,
+          LOG_WAKTU_ASLI,
+          LOG_CREATEDON,
+          STATE,
+        ],
+      }),
+      Asdp_spi_tim_penugasansService.getAll({
+        select: [TIM_ID, TIM_NAMA, TIM_PENUGASAN, TIM_PEGAWAI, TIM_PERAN, STATE],
+        filter: `${STATE} eq 0`,
+      }).catch(() => null),
+      Asdp_spi_peran_timsService.getAll({
+        select: [PERANTIM_ID, PERANTIM_NAMA, STATE],
+        filter: `${STATE} eq 0`,
+      }).catch(() => null),
+    ])
 
     const langkahMentah = (ensureSuccess(langkahResult) ?? []) as Asdp_spi_langkahs[]
     const langkahPerPenugasan = new Map<string, LangkahBeranda[]>()
@@ -168,20 +206,62 @@ export class DataverseBerandaRepository implements BerandaRepository {
       daftar.sort((a, b) => a.urutanFase - b.urutanFase || a.urutanLangkah - b.urutanLangkah)
     }
 
+    const peranTimKetuaIds = new Set<string>()
+    if (peranTimResult?.success) {
+      for (const baris of (peranTimResult.data ?? []) as Asdp_spi_peran_tims[]) {
+        if (baris[STATE] !== 0) continue
+        if (adalahPeranKetuaTim(teks(baris[PERANTIM_NAMA]))) {
+          peranTimKetuaIds.add(baris[PERANTIM_ID])
+        }
+      }
+    }
+
+    const ketuaTimIdsPerPenugasan = new Map<string, string[]>()
+    const ketuaTimNamaPerPenugasan = new Map<string, string[]>()
+    if (timResult?.success && peranTimKetuaIds.size > 0) {
+      for (const baris of (timResult.data ?? []) as Asdp_spi_tim_penugasans[]) {
+        if (baris[STATE] !== 0) continue
+        const penugasanId = baris[TIM_PENUGASAN] ?? ''
+        const peranTimId = baris[TIM_PERAN] ?? ''
+        if (!penugasanId || !peranTimKetuaIds.has(peranTimId)) continue
+
+        const pegawaiId = (baris[TIM_PEGAWAI] ?? '').trim()
+        if (pegawaiId) {
+          const daftarId = ketuaTimIdsPerPenugasan.get(penugasanId) ?? []
+          if (!daftarId.includes(pegawaiId)) daftarId.push(pegawaiId)
+          ketuaTimIdsPerPenugasan.set(penugasanId, daftarId)
+        }
+
+        const namaAnggota = teks(baris[TIM_NAMA]).trim()
+        if (namaAnggota) {
+          const daftarNama = ketuaTimNamaPerPenugasan.get(penugasanId) ?? []
+          if (!daftarNama.includes(namaAnggota)) daftarNama.push(namaAnggota)
+          ketuaTimNamaPerPenugasan.set(penugasanId, daftarNama)
+        }
+      }
+    }
+
     const penugasan: PenugasanBeranda[] = ((ensureSuccess(penugasanResult) ?? []) as Asdp_spi_penugasans[])
       .filter((baris) => baris[STATE] === 0)
-      .map((baris) => ({
-        id: baris[PENUGASAN_ID],
-        nama: teks(baris[PENUGASAN_NAMA]),
-        mulai: baris[PENUGASAN_MULAI],
-        rencanaSelesai: baris[PENUGASAN_SELESAI],
-        statusPersetujuan: Number(baris[PENUGASAN_STATUS]),
-        statusPersetujuanLabel: labelDariEnum(
-          Asdp_spi_penugasansasdp_spi_status_persetujuan,
-          baris[PENUGASAN_STATUS],
-        ),
-        langkah: langkahPerPenugasan.get(baris[PENUGASAN_ID]) ?? [],
-      }))
+      .map((baris) => {
+        const id = baris[PENUGASAN_ID]
+        const ketuaTimIds = ketuaTimIdsPerPenugasan.get(id) ?? []
+        const ketuaTimNama = ketuaTimNamaPerPenugasan.get(id) ?? []
+        return {
+          id,
+          nama: teks(baris[PENUGASAN_NAMA]),
+          mulai: baris[PENUGASAN_MULAI],
+          rencanaSelesai: baris[PENUGASAN_SELESAI],
+          statusPersetujuan: Number(baris[PENUGASAN_STATUS]),
+          statusPersetujuanLabel: labelDariEnum(
+            Asdp_spi_penugasansasdp_spi_status_persetujuan,
+            baris[PENUGASAN_STATUS],
+          ),
+          langkah: langkahPerPenugasan.get(id) ?? [],
+          ...(ketuaTimIds.length > 0 ? { ketuaTimIds } : {}),
+          ...(ketuaTimNama.length > 0 ? { ketuaTimNama } : {}),
+        }
+      })
 
     const temuan: TemuanBeranda[] = ((ensureSuccess(temuanResult) ?? []) as Asdp_spi_temuans[])
       .filter((baris) => baris[STATE] === 0)
@@ -197,19 +277,48 @@ export class DataverseBerandaRepository implements BerandaRepository {
         penugasanId: baris[TEMUAN_PENUGASAN] ?? null,
       }))
 
-    const persetujuan: PersetujuanBeranda[] = ((ensureSuccess(persetujuanResult) ?? []) as Asdp_spi_persetujuans[])
+    const penugasanDihapus = new Map<string, { tanggal: string; nama: string }>()
+    for (const baris of (ensureSuccess(penugasanResult) ?? []) as Asdp_spi_penugasans[]) {
+      if (baris[STATE] !== 1) continue
+      const lokal = bacaRiwayatHapus(baris[PENUGASAN_ID])
+      const modified = (baris as unknown as Record<string, unknown>).modifiedon
+      penugasanDihapus.set(baris[PENUGASAN_ID], {
+        tanggal: lokal?.tanggal ?? (typeof modified === 'string' ? modified : ''),
+        nama: lokal?.nama ?? 'Tidak tercatat',
+      })
+    }
+
+    const temuanPenugasanById = new Map<string, string>()
+    for (const item of temuan) {
+      if (item.penugasanId) temuanPenugasanById.set(item.id, item.penugasanId)
+    }
+
+    const persetujuanRows = (ensureSuccess(persetujuanResult) ?? []) as Asdp_spi_persetujuans[]
+    const persetujuan: PersetujuanBeranda[] = persetujuanRows
       .filter((baris) => baris[STATE] === 0)
-      .map((baris) => ({
-        id: baris[SETUJU_ID],
-        judul: teks(baris[SETUJU_JUDUL]),
-        jenisDokumen: Number(baris[SETUJU_JENIS] ?? 0),
-        status: Number(baris[SETUJU_STATUS] ?? 0),
-        tanggalDiajukan: baris[SETUJU_TANGGAL],
-        penugasanId: baris[SETUJU_PENUGASAN] ?? null,
-        temuanId: baris[SETUJU_TEMUAN] ?? null,
-        renstraId: baris[SETUJU_RENSTRA] ?? null,
-        universeVersiId: baris[SETUJU_VERSI] ?? null,
-      }))
+      .map((baris) => {
+        const temuanId = baris[SETUJU_TEMUAN] ?? null
+        const penugasanId = baris[SETUJU_PENUGASAN] ?? (temuanId ? (temuanPenugasanById.get(temuanId) ?? null) : null)
+        const riwayat = penugasanId ? penugasanDihapus.get(penugasanId) : undefined
+        const judul = teks(baris[SETUJU_JUDUL])
+        const adalahHapus = judul.startsWith(PREFIKS_HAPUS)
+        const matchLangkah = /^\[Langkah:([^\]]+)\]/.exec(judul)
+        const langkahId = matchLangkah ? matchLangkah[1] : (baris[SETUJU_LANGKAH_WAKIL] ?? null)
+        return {
+          id: baris[SETUJU_ID],
+          judul,
+          jenisDokumen: Number(baris[SETUJU_JENIS] ?? 0),
+          // Pengajuan hapus yang telah disetujui/ditolak tetap menampilkan hasil keputusannya.
+          status: riwayat && !adalahHapus ? 50 : Number(baris[SETUJU_STATUS] ?? 0),
+          tanggalDiajukan: baris[SETUJU_TANGGAL],
+          penugasanId,
+          temuanId,
+          renstraId: baris[SETUJU_RENSTRA] ?? null,
+          universeVersiId: baris[SETUJU_VERSI] ?? null,
+          langkahId,
+          ...(riwayat ? { tanggalDihapus: riwayat.tanggal, namaPenghapus: riwayat.nama } : {}),
+        }
+      })
 
     const tahap: TahapPersetujuanBeranda[] = ((ensureSuccess(tahapResult) ?? []) as Asdp_spi_persetujuan_tahaps[])
       .filter((baris) => baris[STATE] === 0)
@@ -234,8 +343,22 @@ export class DataverseBerandaRepository implements BerandaRepository {
         ),
         tanggal: baris[LOG_TANGGAL],
         waktuAsli: teks(baris[LOG_WAKTU_ASLI]),
+        tahap: Number(baris[LOG_TAHAP] ?? 0),
+        catatan: teks(baris[LOG_CATATAN]),
+        createdOn: teks(baris[LOG_CREATEDON]),
       }))
 
     return { penugasan, temuan, persetujuan, tahap, log, roles: [] }
+  }
+}
+
+function bacaRiwayatHapus(id: string): { tanggal: string; nama: string } | null {
+  try {
+    const raw = localStorage.getItem(RIWAYAT_HAPUS_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw) as Record<string, { tanggal: string; nama: string }>
+    return data[id] ?? null
+  } catch {
+    return null
   }
 }

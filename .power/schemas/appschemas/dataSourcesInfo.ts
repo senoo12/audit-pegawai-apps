@@ -5,6 +5,13 @@
  */
 
 export const dataSourcesInfo = {
+  "asdp_asdp_spi_larangan_pengajus": {
+    "tableId": "",
+    "version": "",
+    "primaryKey": "asdp_asdp_spi_larangan_pengajuid",
+    "dataSourceType": "Dataverse",
+    "apis": {}
+  },
   "asdp_spi_akses_perans": {
     "tableId": "",
     "version": "",
@@ -79,6 +86,13 @@ export const dataSourcesInfo = {
     "tableId": "",
     "version": "",
     "primaryKey": "asdp_spi_pegawaiid",
+    "dataSourceType": "Dataverse",
+    "apis": {}
+  },
+  "asdp_spi_penugasan_alurs": {
+    "tableId": "",
+    "version": "",
+    "primaryKey": "asdp_spi_penugasan_alurid",
     "dataSourceType": "Dataverse",
     "apis": {}
   },

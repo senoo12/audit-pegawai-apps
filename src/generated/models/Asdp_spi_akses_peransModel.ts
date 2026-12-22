@@ -12,7 +12,8 @@ export const Asdp_spi_akses_peransasdp_spi_halaman = {
   70: 'Persetujuan',
   80: 'Alur Persetujuan',
   90: 'Pengaturan Prosedur',
-  100: 'Generate Draf AI'
+  100: 'Generate Draf AI',
+  110: 'Data Akun'
 } as const;
 export type Asdp_spi_akses_peransasdp_spi_halaman = keyof typeof Asdp_spi_akses_peransasdp_spi_halaman;
 export const Asdp_spi_akses_peransasdp_spi_level = {

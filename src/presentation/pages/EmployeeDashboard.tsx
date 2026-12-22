@@ -1,43 +1,42 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import type { AccountRecord } from '../../application/auth/AccountRepository'
+import { buildSimulatedAuthUser } from '../../application/auth/devImpersonation'
 import type { AuthUser } from '../../domain/auth/authTypes'
 import { SPI_PAGES } from '../../application/spi/spiTypes'
 import type { SpiRole } from '../../application/spi/spiTypes'
-import { spiAccessService } from '../../infrastructure/container'
-import { currentUserEmail } from '../../infrastructure/auth/powerAppsUserContext'
+import { spiAccessService, spiApprovalService } from '../../infrastructure/container'
+import {
+  currentUserEmail,
+  currentUserName,
+  setDevUserContextOverride,
+} from '../../infrastructure/auth/powerAppsUserContext'
 import type { Cr123_employee1s } from '../../generated/models/Cr123_employee1sModel'
 import { Cr123_employee1sService } from '../../generated/services/Cr123_employee1sService'
 import { AppHeader } from '../components/AppHeader'
+import { DevEmployeeSimulator } from '../components/DevEmployeeSimulator'
+import { NotificationBell } from '../components/NotificationBell'
 import { AppSidebar, SidebarIcons, type SidebarSection } from '../components/AppSidebar'
 import AdminAccountsPage from './AdminAccountsPage'
 import EmployeeAccountsPage from './EmployeeAccountsPage'
 import FileAccessSettingsPage from './FileAccessSettingsPage'
 import AnnualPlanPage from './AnnualPlanPage'
 import TeamPage from './TeamPage'
-import DocumentsPage from './DocumentsPage'
 import OfficeDocumentsPage from './OfficeDocumentsPage'
-import LoadingScreen from './LoadingScreen'
 import BerandaPage from './BerandaPage'
 import AuditUniversePage from './AuditUniversePage'
 import RenstraTahunanPage from './RenstraTahunanPage'
 import PenugasanPage from './PenugasanPage'
+import TimelinePenugasanPage from './TimelinePenugasanPage'
 import SpiAlurPage from './SpiAlurPage'
 import PersetujuanPage from './PersetujuanPage'
-import TemuanPage from './TemuanPage'
 import BerkasAuditPage from './BerkasAuditPage'
 import PengaturanProsedurPage from './PengaturanProsedurPage'
 import './SpiPages.css'
 
-// Halaman uji kelayakan dimuat terpisah (React.lazy) agar bundel editor
-// tidak masuk ke halaman utama. Hanya SuperDoc (Eigenpal dihapus: deprecated).
-const SuperDocTrialPage = lazy(() => import('./SuperDocTrialPage'))
-const XlsxTrialPage = lazy(() => import('./XlsxTrialPage'))
-
 /**
  * 'office-embed' adalah halaman spike embed SharePoint. Sengaja tidak lagi
  * punya tombol menu, tetapi rute dan komponennya dipertahankan.
- * 'trial-superdoc' / 'trial-xlsx': halaman uji editor (semua role, mode pengembangan);
- *   tombol simpan & riwayat dibatasi tabel Pengaturan Akses Berkas.
  * 'file-access': pengaturan akses berkas (khusus Admin).
  */
 type DashboardView =
@@ -46,50 +45,86 @@ type DashboardView =
   | 'team'
   | 'admin'
   | 'file-access'
-  | 'documents'
   | 'office-embed'
-  | 'trial-superdoc'
-  | 'trial-xlsx'
   | 'spi-beranda'
   | 'spi-audit-universe'
   | 'spi-renstra'
   | 'spi-penugasan'
-  | 'spi-temuan'
+  | 'spi-timeline-penugasan'
   | 'spi-berkas'
   | 'spi-persetujuan'
   | 'spi-alur'
   | 'spi-prosedur'
 
 export default function EmployeeDashboard({ user }: { user: AuthUser }) {
+  // Simulasi pegawai khusus DEV (tidak pernah aktif pada build produksi).
+  const [simulasiPegawai, setSimulasiPegawai] = useState<AccountRecord | null>(null)
+  const effectiveUser = useMemo(
+    () => (import.meta.env.DEV && simulasiPegawai ? buildSimulatedAuthUser(simulasiPegawai, user) : user),
+    [simulasiPegawai, user],
+  )
+
+  useEffect(() => () => setDevUserContextOverride(null), [])
+
   // Pengecekan peran di klien HANYA mengatur tampilan. Pembatas data
   // sebenarnya adalah security role Dataverse pada environment ini.
-  const canManageAccounts = user.role === 'Superuser'
-  const canUseDocuments = user.role === 'Superuser' || user.role === 'Auditor Tata Kelola'
-  // Halaman uji editor terbuka untuk semua role yang lolos login (mode dev);
-  // hak simpan/lihat riwayat ditentukan useFilePermissions (pembatas UI saja).
-  const canOpenEditorTrial = import.meta.env.DEV
+  const canManageAccounts = effectiveUser.role === 'Superuser'
+  const canUseDocuments = effectiveUser.role === 'Superuser' || effectiveUser.role === 'Auditor Tata Kelola'
   // Pengaturan akses berkas: khusus Admin (pembatas UI; keamanan = security role Dataverse).
-  const canManageFileAccess = user.role === 'Superuser'
+  const canManageFileAccess = effectiveUser.role === 'Superuser'
   // Annual Plan: semua role boleh melihat; tambah/edit/hapus khusus Admin (pembatas UI saja).
-  const canManageAnnualPlan = user.role === 'Superuser'
+  const canManageAnnualPlan = effectiveUser.role === 'Superuser'
   // Tim Audit: semua role boleh melihat; kelola khusus Admin (pembatas UI saja).
-  const canManageTeams = user.role === 'Superuser'
+  const canManageTeams = effectiveUser.role === 'Superuser'
 
   const [view, setView] = useState<DashboardView>('spi-beranda')
 
-  // Hak akses SPI dibaca dari asdp_spi_akses_peran. Peran awal diambil dari
-  // email/UPN di asdp_spi_pegawai; pemilih di UI tetap jadi override sesi.
+  // Hak akses SPI dibaca dari asdp_spi_akses_peran dan selalu mengikuti akun
+  // login aktif (atau pegawai yang sedang disimulasikan di mode DEV).
   const [spiReady, setSpiReady] = useState(false)
   const [spiError, setSpiError] = useState<string | null>(null)
   const [spiRole, setSpiRole] = useState<SpiRole | null>(null)
   const [spiRoleName, setSpiRoleName] = useState<string | null>(null)
-  const [spiRoleOverride, setSpiRoleOverride] = useState<string | null>(null)
 
-  const terapkanPeran = useCallback((override: string | null) => {
-    const resolved = spiAccessService.resolveRole(user, override, currentUserEmail())
+  const terapkanPeranUntuk = useCallback((targetUser: AuthUser) => {
+    const resolved = spiAccessService.resolveRole(targetUser, null, currentUserEmail())
     setSpiRole(resolved)
     setSpiRoleName(resolved?.nama ?? null)
-  }, [user])
+    spiApprovalService.setPeranSaatIni(resolved)
+    return resolved
+  }, [])
+
+  const terapkanPeran = useCallback(() => {
+    return terapkanPeranUntuk(effectiveUser)
+  }, [effectiveUser, terapkanPeranUntuk])
+
+  const pilihSimulasiPegawai = useCallback((account: AccountRecord | null) => {
+    if (!import.meta.env.DEV) return
+    setDevUserContextOverride(
+      account
+        ? {
+          email: account.email || null,
+          fullName: account.employeeName?.trim() || account.email || null,
+        }
+        : null,
+    )
+    const nextUser = account ? buildSimulatedAuthUser(account, user) : user
+    setSimulasiPegawai(account)
+    const nextRole = spiReady ? terapkanPeranUntuk(nextUser) : null
+    const nextIsSuperuser = nextUser.role === 'Superuser' || nextRole?.nama === 'Superuser'
+    const nextCanAccounts = spiReady ? spiAccessService.canView(nextRole, SPI_PAGES.dataAkun) : nextIsSuperuser
+    const nextCanDocs = nextUser.role === 'Superuser' || nextUser.role === 'Auditor Tata Kelola'
+    setView((prev) => {
+      if (prev === 'accounts' && !nextCanAccounts) return 'spi-beranda'
+      if (!nextIsSuperuser && (prev === 'file-access' || prev === 'admin' || prev === 'spi-prosedur' || prev === 'spi-alur')) {
+        return 'spi-beranda'
+      }
+      if (!nextCanDocs && prev === 'office-embed') {
+        return 'spi-beranda'
+      }
+      return prev
+    })
+  }, [spiReady, terapkanPeranUntuk, user])
 
   // Tombol "Muat Ulang Akses" di Beranda memakai jalur ini.
   const muatUlangAkses = useCallback(() => {
@@ -98,21 +133,21 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
     void spiAccessService
       .load(true)
       .then(() => {
-        terapkanPeran(spiRoleOverride)
+        terapkanPeran()
         setSpiReady(true)
       })
       .catch((err: unknown) => {
         setSpiError(err instanceof Error ? err.message : String(err))
         setSpiReady(true)
       })
-  }, [spiRoleOverride, terapkanPeran])
+  }, [terapkanPeran])
 
   useEffect(() => {
     let active = true
     void spiAccessService.load(true).then(
       () => {
         if (!active) return
-        terapkanPeran(spiRoleOverride)
+        terapkanPeran()
         setSpiReady(true)
       },
       (err: unknown) => {
@@ -122,36 +157,13 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
       },
     )
     return () => { active = false }
-  }, [spiRoleOverride, terapkanPeran])
-
-  const pilihSpiRole = (nama: string) => {
-    setSpiRoleOverride(nama)
-    terapkanPeran(nama)
-  }
+  }, [terapkanPeran])
 
   const spiBisaLihat = (page: (typeof SPI_PAGES)[keyof typeof SPI_PAGES]) =>
     spiAccessService.canView(spiRole, page)
   const spiBisaUbah = (page: (typeof SPI_PAGES)[keyof typeof SPI_PAGES]) =>
     spiAccessService.canEdit(spiRole, page)
   const spiSuperuser = spiRole?.nama === 'Superuser'
-
-  // Rute evaluasi bisa dibuka lewat hash; menu dev-only tersedia untuk semua role.
-  useEffect(() => {
-    const applyHash = () => {
-      const hash = window.location.hash.replace(/^#/, '')
-      if (hash === 'trial-superdoc' || hash === 'trial-xlsx') setView(hash)
-    }
-    applyHash()
-    window.addEventListener('hashchange', applyHash)
-    return () => window.removeEventListener('hashchange', applyHash)
-  }, [])
-
-  const closeTrial = () => {
-    if (window.location.hash) {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
-    }
-    setView('spi-beranda')
-  }
 
   const [records, setRecords] = useState<Cr123_employee1s[]>([])
   // Daftar pegawai lama hanya dipakai halaman Data Akun sebagai sumber pilihan.
@@ -170,16 +182,7 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
     void fetchRecords()
   }, [fetchRecords])
 
-  const inEditor = view === 'trial-superdoc' || view === 'trial-xlsx'
-
-  // Editor melaporkan status "ada perubahan belum disimpan" agar navigasi
-  // lewat sidebar bisa meminta konfirmasi seperti tombol Kembali di editor.
-  const editorDirtyRef = useRef(false)
-  const handleEditorDirtyChange = useCallback((dirty: boolean) => {
-    editorDirtyRef.current = dirty
-  }, [])
-
-  /** Id yang langsung dibuka di halaman tujuan (penugasan atau temuan), dari halaman Berkas Audit. */
+  /** Id penugasan yang langsung dibuka di halaman Penugasan, dari halaman Berkas Audit atau Timeline. */
   const [fokusId, setFokusId] = useState<string | null>(null)
 
   const navigate = (next: DashboardView, fokus: string | null = null) => {
@@ -187,8 +190,6 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
       setFokusId(fokus)
       return
     }
-    if (inEditor && editorDirtyRef.current && !window.confirm('Ada perubahan di editor yang belum disimpan. Yakin ingin pindah halaman?')) return
-    editorDirtyRef.current = false
     if (window.location.hash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
     }
@@ -200,7 +201,7 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
   const sidebarSections: SidebarSection<DashboardView>[] = [
     {
       items: [
-        ...(canManageAccounts
+        ...(spiReady && spiBisaLihat(SPI_PAGES.dataAkun)
           ? [{ key: 'accounts' as const, label: 'Data Akun', icon: SidebarIcons.userCog }]
           : []),
       ],
@@ -215,13 +216,13 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
           ? [{ key: 'spi-audit-universe' as const, label: 'Audit Universe', icon: SidebarIcons.grid }]
           : []),
         ...(spiReady && spiBisaLihat(SPI_PAGES.renstra)
-          ? [{ key: 'spi-renstra' as const, label: 'Renstra Tahunan', icon: SidebarIcons.calendar }]
+          ? [{ key: 'spi-renstra' as const, label: 'PKAIT (Program Kerja Audit Internal Tahunan)', icon: SidebarIcons.calendar }]
           : []),
         ...(spiReady && spiBisaLihat(SPI_PAGES.penugasan)
-          ? [{ key: 'spi-penugasan' as const, label: 'Penugasan', icon: SidebarIcons.folder }]
-          : []),
-        ...(spiReady && spiBisaLihat(SPI_PAGES.temuan)
-          ? [{ key: 'spi-temuan' as const, label: 'Temuan & Tindak Lanjut', icon: SidebarIcons.shield }]
+          ? [
+            { key: 'spi-penugasan' as const, label: 'Penugasan', icon: SidebarIcons.folder },
+            { key: 'spi-timeline-penugasan' as const, label: 'Timeline Penugasan', icon: SidebarIcons.calendar },
+          ]
           : []),
         ...(spiReady && spiBisaLihat(SPI_PAGES.berkas)
           ? [{ key: 'spi-berkas' as const, label: 'Berkas Audit', icon: SidebarIcons.folder }]
@@ -237,20 +238,7 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
           : []),
       ],
     },
-    {
-      title: 'Dokumen',
-      items: [
-        ...(canUseDocuments ? [{ key: 'documents' as const, label: 'Dokumen', icon: SidebarIcons.folder }] : []),
-        ...(canOpenEditorTrial
-          ? [
-            { key: 'trial-superdoc' as const, label: 'Editor Word', icon: SidebarIcons.fileText },
-            { key: 'trial-xlsx' as const, label: 'Editor Excel', icon: SidebarIcons.grid },
-          ]
-          : []),
-      ],
-    },
   ]
-  const activeSidebarKey: DashboardView = view === 'office-embed' ? 'documents' : view
 
   const content = (() => {
     if (view === 'spi-beranda') {
@@ -262,6 +250,8 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
             aksesSiap={spiReady}
             aksesError={spiError}
             bisaUbahPersetujuan={spiBisaUbah(SPI_PAGES.persetujuan)}
+            pegawaiId={effectiveUser.employeeId ?? null}
+            employeeName={effectiveUser.employeeName ?? ''}
             onMuatUlangAkses={muatUlangAkses}
           />
         )
@@ -277,19 +267,19 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
     if (view === 'spi-renstra') {
       return spiBisaLihat(SPI_PAGES.renstra)
         ? <RenstraTahunanPage canEdit={spiBisaUbah(SPI_PAGES.renstra)} namaPeran={spiRoleName ?? ''} />
-        : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Renstra Tahunan.</div></div>
+        : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke PKAIT (Program Kerja Audit Internal Tahunan).</div></div>
     }
 
     if (view === 'spi-penugasan') {
       return spiBisaLihat(SPI_PAGES.penugasan)
-        ? <PenugasanPage key={fokusId ?? 'daftar'} canEdit={spiBisaUbah(SPI_PAGES.penugasan)} onBukaRenstra={() => navigate('spi-renstra')} awalDetailId={fokusId} />
+        ? <PenugasanPage key={fokusId ?? 'daftar'} canEdit={spiBisaUbah(SPI_PAGES.penugasan)} namaPeran={spiRoleName ?? ''} employeeName={effectiveUser.employeeName ?? ''} onBukaRenstra={() => navigate('spi-renstra')} awalDetailId={fokusId} />
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Penugasan.</div></div>
     }
 
-    if (view === 'spi-temuan') {
-      return spiBisaLihat(SPI_PAGES.temuan)
-        ? <TemuanPage key={fokusId ?? 'daftar'} canEdit={spiBisaUbah(SPI_PAGES.temuan)} onBukaPenugasan={() => navigate('spi-penugasan')} awalDetailId={fokusId} />
-        : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Temuan &amp; Tindak Lanjut.</div></div>
+    if (view === 'spi-timeline-penugasan') {
+      return spiBisaLihat(SPI_PAGES.penugasan)
+        ? <TimelinePenugasanPage onBukaPenugasan={(id) => navigate('spi-penugasan', id)} />
+        : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Timeline Penugasan.</div></div>
     }
 
     if (view === 'spi-berkas') {
@@ -297,7 +287,6 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
         ? (
           <BerkasAuditPage
             onBukaPenugasan={(id) => navigate('spi-penugasan', id)}
-            onBukaTemuan={(id) => navigate('spi-temuan', id)}
           />
         )
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Berkas Audit.</div></div>
@@ -310,6 +299,8 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
             peran={spiRole}
             roles={spiAccessService.roles()}
             bisaUbahPersetujuan={spiBisaUbah(SPI_PAGES.persetujuan)}
+            pegawaiId={effectiveUser.employeeId ?? null}
+            employeeName={effectiveUser.employeeName ?? ''}
           />
         )
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Persetujuan.</div></div>
@@ -335,8 +326,10 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
       return <AnnualPlanPage canManage={canManageAnnualPlan} />
     }
 
-    if (view === 'accounts' && canManageAccounts) {
-      return <EmployeeAccountsPage />
+    if (view === 'accounts') {
+      return spiBisaLihat(SPI_PAGES.dataAkun)
+        ? <EmployeeAccountsPage canEdit={spiBisaUbah(SPI_PAGES.dataAkun)} />
+        : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Data Akun.</div></div>
     }
 
     if (view === 'file-access' && canManageFileAccess) {
@@ -351,18 +344,10 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
       return (
         <div className="page">
           <AdminAccountsPage
-            user={user}
+            user={effectiveUser}
             employees={records}
             onBack={() => setView('spi-beranda')}
           />
-        </div>
-      )
-    }
-
-    if (view === 'documents' && canUseDocuments) {
-      return (
-        <div className="page">
-          <DocumentsPage user={user} onBack={() => setView('spi-beranda')} />
         </div>
       )
     }
@@ -371,71 +356,7 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
     if (view === 'office-embed' && canUseDocuments) {
       return (
         <div className="page">
-          <OfficeDocumentsPage user={user} onBack={() => setView('spi-beranda')} />
-        </div>
-      )
-    }
-
-    // Halaman uji editor DOCX (SuperDoc). Semua role, mode pengembangan.
-    if (view === 'trial-superdoc' && canOpenEditorTrial) {
-      return (
-        <div className="page">
-          <ErrorBoundary
-            fallback={(error, reset) => (
-              <div className="docx-trial documents-page">
-                <header className="page-header">
-                  <div><h1>Uji Editor DOCX (SuperDoc)</h1></div>
-                  <div className="header-actions"><button className="btn btn-ghost" onClick={closeTrial}>Kembali</button></div>
-                </header>
-                <div className="docx-trial-card">
-                  <div className="docx-trial-error" role="alert" style={{ whiteSpace: 'pre-wrap' }}>
-                    <strong>Gagal memuat modul/chunk</strong>
-                    <div>Modul: <code>./SuperDocTrialPage (lazy) / @superdoc-dev/react, superdoc</code></div>
-                    <div>Pesan: {error.message}</div>
-                    <div style={{ marginTop: 8 }}>
-                      <button className="btn btn-ghost" onClick={reset}>Coba lagi</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          >
-            <Suspense fallback={<LoadingScreen />}>
-              <SuperDocTrialPage onBack={closeTrial} userRole={user.role} onDirtyChange={handleEditorDirtyChange} />
-            </Suspense>
-          </ErrorBoundary>
-        </div>
-      )
-    }
-
-    // Halaman uji editor XLSX (Fortune Sheet). Semua role, mode pengembangan.
-    if (view === 'trial-xlsx' && canOpenEditorTrial) {
-      return (
-        <div className="page">
-          <ErrorBoundary
-            fallback={(error, reset) => (
-              <div className="docx-trial documents-page">
-                <header className="page-header">
-                  <div><h1>Uji Editor XLSX (Fortune Sheet)</h1></div>
-                  <div className="header-actions"><button className="btn btn-ghost" onClick={closeTrial}>Kembali</button></div>
-                </header>
-                <div className="docx-trial-card">
-                  <div className="docx-trial-error" role="alert" style={{ whiteSpace: 'pre-wrap' }}>
-                    <strong>Gagal memuat modul/chunk</strong>
-                    <div>Modul: <code>./XlsxTrialPage (lazy) / @fortune-sheet/react, @corbe30/fortune-excel</code></div>
-                    <div>Pesan: {error.message}</div>
-                    <div style={{ marginTop: 8 }}>
-                      <button className="btn btn-ghost" onClick={reset}>Coba lagi</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          >
-            <Suspense fallback={<LoadingScreen />}>
-              <XlsxTrialPage onBack={closeTrial} userRole={user.role} onDirtyChange={handleEditorDirtyChange} />
-            </Suspense>
-          </ErrorBoundary>
+          <OfficeDocumentsPage user={effectiveUser} onBack={() => setView('spi-beranda')} />
         </div>
       )
     }
@@ -446,19 +367,68 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
   return (
     <div className="app-shell">
       <AppHeader
-        roleOptions={spiReady ? spiAccessService.roles().map((role) => role.nama) : undefined}
-        roleValue={spiRoleName ?? ''}
-        onRoleChange={(value) => pilihSpiRole(value)}
+        notifications={(
+          <NotificationBell
+            enabled={spiReady}
+            userEmployeeId={effectiveUser.employeeId}
+            userEmployeeName={effectiveUser.employeeName}
+            userEmail={currentUserEmail()}
+            userDisplayName={effectiveUser.displayName}
+            userFullName={currentUserName()}
+            canOpenPenugasan={spiReady && spiBisaLihat(SPI_PAGES.penugasan)}
+            onOpenPenugasan={(id) => navigate('spi-penugasan', id)}
+          />
+        )}
+        devTools={import.meta.env.DEV ? (
+          <DevEmployeeSimulator
+            activeAccount={simulasiPegawai}
+            realUserLabel={user.employeeName?.trim() || user.displayName}
+            onSelect={pilihSimulasiPegawai}
+          />
+        ) : undefined}
+        activeUserLabel={effectiveUser.employeeName?.trim() || effectiveUser.displayName}
+        activeRoleLabel={spiReady ? (spiRoleName ?? 'Tanpa peran') : undefined}
       />
       <div className="app-body">
-        <AppSidebar sections={sidebarSections} active={activeSidebarKey} onSelect={navigate} />
+        <AppSidebar sections={sidebarSections} active={view} onSelect={navigate} />
         <main className="app-main">
+          {import.meta.env.DEV && simulasiPegawai && (
+            <div className="dev-sim-banner" role="status">
+              <span>
+                <strong>Mode Simulasi Pegawai (DEV):</strong>{' '}
+                {effectiveUser.employeeName || effectiveUser.displayName}
+                {simulasiPegawai.jabatanNama ? ` · ${simulasiPegawai.jabatanNama}` : ''}
+                {spiRoleName ? ` · Peran aktif: ${spiRoleName}` : ' · Tanpa peran SPI'}
+              </span>
+              <button
+                type="button"
+                className="dev-sim-banner__reset"
+                onClick={() => pilihSimulasiPegawai(null)}
+              >
+                Kembali ke akun asli
+              </button>
+            </div>
+          )}
           {spiError && (
             <div className="spi-role-bar spi-role-bar--error" role="alert">
               Gagal memuat aturan SPI: {spiError}
             </div>
           )}
-          {content}
+          <ErrorBoundary
+            key={view}
+            fallback={(err, reset) => (
+              <div className="page">
+                <div className="alert alert-error" role="alert">
+                  <span>Terjadi kesalahan saat menampilkan halaman: {err.message}</span>{' '}
+                  <button type="button" className="btn btn-ghost" onClick={reset}>
+                    Coba lagi
+                  </button>
+                </div>
+              </div>
+            )}
+          >
+            {content}
+          </ErrorBoundary>
         </main>
       </div>
     </div>

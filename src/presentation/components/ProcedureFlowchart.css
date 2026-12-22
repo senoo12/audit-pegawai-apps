@@ -1,0 +1,434 @@
+/* ==========================================================================
+   Executive Procedure Flowchart — Mendukung Tema Gelap & Terang
+   ========================================================================== */
+
+.pflow {
+  background: linear-gradient(180deg, rgba(24, 31, 70, 0.94), rgba(17, 22, 52, 0.97));
+  border: 1px solid rgba(77, 138, 210, 0.28);
+  border-radius: 13px;
+  box-shadow: 0 6px 20px rgba(4, 7, 24, 0.24);
+  overflow: hidden;
+}
+
+.pflow__toggle {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.pflow__toggle:hover {
+  background: rgba(77, 198, 240, 0.05);
+}
+
+.pflow__toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pflow__icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #7ee0ff;
+}
+
+.pflow__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.pflow__heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+.pflow__summary {
+  color: #96a4d0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pflow__toggle-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #7ee0ff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pflow__chev {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.pflow__body {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgba(77, 138, 210, 0.2);
+  background: rgba(12, 16, 40, 0.35);
+}
+
+.pflow__intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.pflow__desc {
+  margin: 0;
+  color: #a7b4dc;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 82ch;
+}
+
+.pflow__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Pipeline / Stepper Flowchart Track ---------- */
+.pflow__track {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 4px;
+}
+
+.pflow__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pflow__node {
+  --pf-accent: #38bdf8;
+  --pf-soft: rgba(56, 189, 248, 0.13);
+  --pf-border: rgba(56, 189, 248, 0.34);
+  --pf-badge-text: #7ee0ff;
+
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 162px;
+  max-width: 224px;
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(28, 36, 78, 0.96), rgba(20, 26, 60, 0.98));
+  border: 1px solid rgba(110, 132, 196, 0.26);
+  border-top: 3px solid var(--pf-accent);
+  box-shadow: 0 4px 14px rgba(3, 6, 20, 0.26);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pflow__node:hover {
+  transform: translateY(-1px);
+  border-color: var(--pf-border);
+  box-shadow: 0 8px 18px rgba(3, 6, 20, 0.36);
+}
+
+.pflow__node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 1px;
+}
+
+.pflow__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pf-soft);
+  border: 1px solid var(--pf-border);
+  color: var(--pf-badge-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pflow__step-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6f7fb0;
+}
+
+.pflow__node-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.pflow__node-sub {
+  font-size: 11.5px;
+  color: #b4c0e4;
+  line-height: 1.35;
+}
+
+.pflow__node-meta {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(110, 132, 196, 0.24);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pf-badge-text);
+  line-height: 1.3;
+}
+
+.pflow__connector {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6274aa;
+  flex: none;
+  padding: 0 1px;
+}
+
+/* ---------- Palet warna korporat (tenang & konsisten) ---------- */
+.pflow__node--slate {
+  --pf-accent: #94a3b8;
+  --pf-soft: rgba(148, 163, 184, 0.14);
+  --pf-border: rgba(148, 163, 184, 0.34);
+  --pf-badge-text: #cbd5e1;
+}
+.pflow__node--amber {
+  --pf-accent: #f59e0b;
+  --pf-soft: rgba(245, 158, 11, 0.14);
+  --pf-border: rgba(251, 191, 36, 0.36);
+  --pf-badge-text: #fcd34d;
+}
+.pflow__node--sky {
+  --pf-accent: #38bdf8;
+  --pf-soft: rgba(56, 189, 248, 0.14);
+  --pf-border: rgba(56, 189, 248, 0.38);
+  --pf-badge-text: #7dd3fc;
+}
+.pflow__node--indigo {
+  --pf-accent: #818cf8;
+  --pf-soft: rgba(129, 140, 248, 0.15);
+  --pf-border: rgba(129, 140, 248, 0.4);
+  --pf-badge-text: #c7d2fe;
+}
+.pflow__node--teal {
+  --pf-accent: #2dd4bf;
+  --pf-soft: rgba(45, 212, 191, 0.14);
+  --pf-border: rgba(45, 212, 191, 0.36);
+  --pf-badge-text: #5eead4;
+}
+.pflow__node--violet {
+  --pf-accent: #a78bfa;
+  --pf-soft: rgba(167, 139, 250, 0.15);
+  --pf-border: rgba(167, 139, 250, 0.38);
+  --pf-badge-text: #ddd6fe;
+}
+.pflow__node--emerald {
+  --pf-accent: #10b981;
+  --pf-soft: rgba(16, 185, 129, 0.15);
+  --pf-border: rgba(52, 211, 153, 0.4);
+  --pf-badge-text: #6ee7b7;
+}
+
+/* ---------- Cabang Penolakan / Revisi ---------- */
+.pflow__reject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(225, 29, 72, 0.09);
+  border: 1px solid rgba(251, 113, 133, 0.32);
+}
+
+.pflow__reject-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(225, 29, 72, 0.18);
+  border: 1px solid rgba(251, 113, 133, 0.42);
+  color: #fda4af;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pflow__reject-desc {
+  color: #cbd5f5;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pflow__footnote {
+  margin: 0;
+  color: #93a1cc;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Tema Terang (Light Theme)
+   ========================================================================== */
+
+:root[data-theme='light'] .pflow {
+  background: #ffffff;
+  border-color: #d7e1ef;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='light'] .pflow__toggle:hover {
+  background: #f8fbff;
+}
+
+:root[data-theme='light'] .pflow__icon-badge {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+:root[data-theme='light'] .pflow__heading h2 {
+  color: #0f172a;
+}
+
+:root[data-theme='light'] .pflow__summary,
+:root[data-theme='light'] .pflow__desc,
+:root[data-theme='light'] .pflow__footnote {
+  color: #52627a;
+}
+
+:root[data-theme='light'] .pflow__toggle-action {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+:root[data-theme='light'] .pflow__body {
+  border-top-color: #e2e8f0;
+  background: #f8fafd;
+}
+
+:root[data-theme='light'] .pflow__node {
+  background: #ffffff;
+  border-color: #dce5f2;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='light'] .pflow__node:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+}
+
+:root[data-theme='light'] .pflow__step-num {
+  color: #94a3b8;
+}
+
+:root[data-theme='light'] .pflow__node-title {
+  color: #0f172a;
+}
+
+:root[data-theme='light'] .pflow__node-sub {
+  color: #475569;
+}
+
+:root[data-theme='light'] .pflow__node-meta {
+  border-top-color: #e2e8f0;
+}
+
+:root[data-theme='light'] .pflow__connector {
+  color: #94a3b8;
+}
+
+:root[data-theme='light'] .pflow__node--slate {
+  --pf-accent: #64748b;
+  --pf-soft: #f1f5f9;
+  --pf-border: #cbd5e1;
+  --pf-badge-text: #475569;
+}
+:root[data-theme='light'] .pflow__node--amber {
+  --pf-accent: #d97706;
+  --pf-soft: #fffbeb;
+  --pf-border: #fde68a;
+  --pf-badge-text: #b45309;
+}
+:root[data-theme='light'] .pflow__node--sky {
+  --pf-accent: #0284c7;
+  --pf-soft: #e0f2fe;
+  --pf-border: #bae6fd;
+  --pf-badge-text: #0369a1;
+}
+:root[data-theme='light'] .pflow__node--indigo {
+  --pf-accent: #4f46e5;
+  --pf-soft: #eef2ff;
+  --pf-border: #c7d2fe;
+  --pf-badge-text: #4338ca;
+}
+:root[data-theme='light'] .pflow__node--teal {
+  --pf-accent: #0d9488;
+  --pf-soft: #f0fdfa;
+  --pf-border: #99f6e4;
+  --pf-badge-text: #0f766e;
+}
+:root[data-theme='light'] .pflow__node--violet {
+  --pf-accent: #7c3aed;
+  --pf-soft: #f5f3ff;
+  --pf-border: #ddd6fe;
+  --pf-badge-text: #6d28d9;
+}
+:root[data-theme='light'] .pflow__node--emerald {
+  --pf-accent: #059669;
+  --pf-soft: #ecfdf5;
+  --pf-border: #a7f3d0;
+  --pf-badge-text: #047857;
+}
+
+:root[data-theme='light'] .pflow__reject {
+  background: #fff5f6;
+  border-color: #fecdd3;
+}
+:root[data-theme='light'] .pflow__reject-pill {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #be123c;
+}
+:root[data-theme='light'] .pflow__reject-desc {
+  color: #475569;
+}

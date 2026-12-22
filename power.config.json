@@ -2,7 +2,7 @@
   "version": "1.0",
   "appId": "8a5cace6-4955-415c-ade5-6773545db7e3",
   "appDisplayName": "Pegawai CRUD",
-  "region": "dev",
+  "region": "prod",
   "appType": "CodeApp",
   "environmentId": "e7f57502-ae38-e549-8aec-9cf8101fd287",
   "description": " ",
@@ -168,6 +168,16 @@
         "divisi": {
           "entitySetName": "asdp_spi_divisis",
           "logicalName": "asdp_spi_divisi",
+          "isHidden": false
+        },
+        "asdp_spi_larangan_pengajus": {
+          "entitySetName": "asdp_asdp_spi_larangan_pengajus",
+          "logicalName": "asdp_asdp_spi_larangan_pengaju",
+          "isHidden": false
+        },
+        "alurpenugasan": {
+          "entitySetName": "asdp_spi_penugasan_alurs",
+          "logicalName": "asdp_spi_penugasan_alur",
           "isHidden": false
         }
       },

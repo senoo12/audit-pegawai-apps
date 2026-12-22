@@ -63,8 +63,8 @@ body {
 
 .page {
   width: 100%;
-  padding: clamp(16px, 3vw, 36px);
-  max-width: 1440px;
+  padding: 14px clamp(14px, 2vw, 28px) 20px;
+  max-width: 1520px;
   margin: 0 auto;
 }
 
@@ -73,15 +73,15 @@ body {
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28px;
+  margin-bottom: 14px;
 }
 
 .page-header h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #ffffff;
@@ -105,9 +105,9 @@ body {
 }
 
 .subtitle {
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.86rem;
 }
 
 .header-actions {
@@ -123,10 +123,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 11px 18px;
+  padding: 8px 14px;
   border: none;
-  border-radius: 10px;
-  font-size: 0.9rem;
+  border-radius: 9px;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
@@ -144,36 +144,39 @@ body {
 }
 
 .btn-primary {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 4px 6px rgba(37, 99, 235, 0.25);
+  background: linear-gradient(135deg, #62d2f4, #3ab5e2);
+  color: #062136;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(77, 198, 240, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+  filter: brightness(1.07);
+  box-shadow: 0 6px 18px rgba(77, 198, 240, 0.35);
 }
 
 .btn-ghost {
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  background: rgba(77, 198, 240, 0.1);
+  color: #7ee0ff;
+  border: 1px solid rgba(77, 198, 240, 0.35);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--primary-light);
-  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(77, 198, 240, 0.22);
+  border-color: #4dc6f0;
+  color: #ffffff;
 }
 
 .btn-danger {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid rgba(220, 38, 38, 0.15);
+  background: rgba(217, 74, 106, 0.12);
+  color: #ff8ba6;
+  border: 1px solid rgba(255, 112, 144, 0.4);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger-light);
-  border-color: rgba(220, 38, 38, 0.3);
+  background: rgba(217, 74, 106, 0.26);
+  border-color: #ff7090;
+  color: #ffffff;
 }
 
 .btn-danger-solid {
@@ -230,14 +233,14 @@ body {
 .table-wrap {
   overflow-x: auto;
   overflow-y: auto;
-  max-height: 64vh;
+  max-height: calc(100vh - 175px);
 }
 
 table {
   width: 100%;
   min-width: 700px;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   table-layout: fixed;
 }
 
@@ -250,12 +253,12 @@ thead tr {
 }
 
 th {
-  padding: 14px 18px;
+  padding: 10px 14px;
   text-align: left;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--muted);
   border-bottom: 2px solid var(--border);
   white-space: nowrap;
@@ -263,7 +266,7 @@ th {
 }
 
 td {
-  padding: 14px 18px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
   overflow-wrap: break-word;
@@ -786,7 +789,7 @@ tbody tr:hover {
 /* ---------- Tema gelap shell (header + sidebar), sama di semua halaman ---------- */
 .app-shell,
 .app-shell .app-main { background: #101431; }
-.app-shell .app-main { min-height: calc(100vh - 70px); }
+.app-shell .app-main { min-height: calc(100vh - 54px); }
 
 .app-shell .app-sidebar {
   background: #161a40;

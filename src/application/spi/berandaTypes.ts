@@ -20,7 +20,7 @@ export const WARNA_STATUS: Record<StatusTone, { background: string; color: strin
 /** Nama jenis dokumen persetujuan (choice `asdp_spi_jenis_dokumen`). */
 export const NAMA_JENIS_DOKUMEN: Record<number, string> = {
   10: 'Audit Universe',
-  20: 'Renstra Tahunan',
+  20: 'PKAIT (Program Kerja Audit Internal Tahunan)',
   30: 'Penugasan',
   40: 'Output langkah',
   50: 'Tindak lanjut temuan',
@@ -39,6 +39,7 @@ export type StatusPenugasanKind =
   | 'berjalan'
   | 'belumAdaLangkah'
   | 'belumDisetujui'
+  | 'terealisasi'
 
 export interface StatusInfo {
   kind: StatusLangkahKind | StatusPenugasanKind | 'menunggu' | 'jatuhTempo'
@@ -67,6 +68,10 @@ export interface PenugasanBeranda {
   statusPersetujuan: number
   statusPersetujuanLabel: string
   langkah: LangkahBeranda[]
+  /** ID pegawai SPI (`asdp_spi_pegawaiid`) yang menjadi Ketua Tim pada penugasan ini. */
+  ketuaTimIds?: string[]
+  /** Nama pegawai Ketua Tim pada penugasan ini (opsional, untuk tampilan & cadangan pencocokan). */
+  ketuaTimNama?: string[]
 }
 
 export interface TemuanBeranda {
@@ -94,6 +99,10 @@ export interface PersetujuanBeranda {
   renstraId?: string | null
   /** Daftar Audit Universe yang diajukan (jenis dokumen Audit Universe). */
   universeVersiId?: string | null
+  /** ID langkah wakil (dari penanda judul atau lookup langkah wakil) untuk Output langkah. */
+  langkahId?: string | null
+  tanggalDihapus?: string
+  namaPenghapus?: string
 }
 
 /** Satu baris `asdp_spi_persetujuan_tahap`; urutan mulai dari 1. */
@@ -113,6 +122,9 @@ export interface LogPersetujuanBeranda {
   keputusanLabel: string
   tanggal: string
   waktuAsli: string
+  tahap?: number
+  catatan?: string
+  createdOn?: string
 }
 
 /** Data mentah yang sudah dinormalisasi repository, sebelum dihitung UI. */
@@ -136,6 +148,10 @@ export interface BerandaOpsi {
   peran: SpiRole | null
   /** Level akses halaman Persetujuan sudah `Ubah`. */
   bisaUbahPersetujuan: boolean
+  /** ID pegawai SPI (`asdp_spi_pegawaiid`) untuk memeriksa wewenang Ketua Tim pada Output langkah. */
+  pegawaiId?: string | null
+  /** Nama pegawai SPI aktif (cadangan pencocokan bila lookup pegawai pada tim kosong). */
+  employeeName?: string | null
 }
 
 export interface PerluPerhatianItem {
@@ -178,6 +194,8 @@ export interface AktivitasItem {
   judul: string
   /** Nama jenis dokumen persetujuan (mis. "Output langkah"). */
   jenisDokumen: string
+  tahap?: number
+  catatan?: string
 }
 
 export interface BerandaViewModel {

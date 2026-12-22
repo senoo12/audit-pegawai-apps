@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import bawaan from '../../config/prosedurBawaan.json'
 import { parseKonfigurasi, ringkasImpor, type ProsedurConfig } from '../../application/spi/prosedurConfig'
+import { riwayatKonfigurasiService, type RiwayatDetailBaris } from '../../application/spi/RiwayatKonfigurasiService'
 import { prosedurConfigService } from '../../infrastructure/container'
+import ResetDataPanel from './ResetDataPanel'
 
 interface EksporImporPanelProps {
   canEdit: boolean
@@ -80,6 +82,27 @@ export default function EksporImporPanel({ canEdit, onAksesBerubah }: EksporImpo
       const hasil = await prosedurConfigService.terapkan(config, setProgres)
       setCatatan(hasil)
       setPesan('Konfigurasi diterapkan.')
+      const isBawaan = judul.toLowerCase().includes('bawaan')
+      const detailImpor: RiwayatDetailBaris[] = [
+        {
+          label: 'Templat langkah',
+          sesudah: `${r.jenisTemplat.join(', ') || 'Tidak ada'} (${r.fase} fase, ${r.langkah} langkah)`,
+        },
+        { label: 'Akses peran', keterangan: `${r.akses} peran diperbarui` },
+        { label: 'Alur persetujuan umum', keterangan: `${r.alur} jenis dokumen diperbarui` },
+        ...(r.peranPerluDibuat.length ? [{ label: 'Peran baru dibuat', sesudah: r.peranPerluDibuat.join(', ') }] : []),
+        ...(r.pegawaiBaru.length ? [{ label: 'Pegawai baru', sesudah: `${r.pegawaiBaru.length} orang (${r.pegawaiBaru.slice(0, 5).join(', ')}${r.pegawaiBaru.length > 5 ? ', …' : ''})` }] : []),
+        ...(r.peranTimBaru.length ? [{ label: 'Peran tim baru', sesudah: r.peranTimBaru.join(', ') }] : []),
+        ...hasil.map((barisHasil, i) => ({ label: `Catatan #${i + 1}`, keterangan: barisHasil })),
+      ]
+      riwayatKonfigurasiService.catat({
+        area: 'Ekspor & Impor',
+        aksi: isBawaan ? 'Kembalikan bawaan' : 'Impor konfigurasi',
+        ringkasan: isBawaan
+          ? `Konfigurasi dikembalikan ke bawaan (${r.fase} fase, ${r.langkah} langkah)`
+          : `Konfigurasi JSON diterapkan (${r.fase} fase, ${r.langkah} langkah, ${r.akses} peran)`,
+        detail: detailImpor,
+      })
       setImpor('')
       onAksesBerubah()
       await muatEkspor()
@@ -173,6 +196,8 @@ export default function EksporImporPanel({ canEdit, onAksesBerubah }: EksporImpo
           </div>
         </section>
       </div>
+
+      <ResetDataPanel canEdit={canEdit} disabled={busy} />
     </>
   )
 }

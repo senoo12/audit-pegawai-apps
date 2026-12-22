@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { PegawaiOption, PenugasanRecord, PeranTimOption } from '../../application/spi/spiTypes'
+import { riwayatKonfigurasiService } from '../../application/spi/RiwayatKonfigurasiService'
 import { spiDataService } from '../../infrastructure/container'
+import { paginateItems } from '../components/pagination'
+import { TablePagination } from '../components/TablePagination'
 
 interface PegawaiPeranTimPanelProps {
   canEdit: boolean
@@ -21,6 +24,10 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState<{ jenis: Jenis; nama: string } | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const [pagePegawai, setPagePegawai] = useState(1)
+  const [pageSizePegawai, setPageSizePegawai] = useState(8)
+  const [pagePeran, setPagePeran] = useState(1)
+  const [pageSizePeran, setPageSizePeran] = useState(8)
 
   const muat = useCallback(async () => {
     const [listPegawai, listPeran, listPenugasan] = await Promise.all([
@@ -78,7 +85,22 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
     const ok = await run(() =>
       form.jenis === 'pegawai' ? spiDataService.createPegawai(nama) : spiDataService.createPeranTim(nama),
     )
-    if (ok) setForm(null)
+    if (ok) {
+      riwayatKonfigurasiService.catat({
+        area: 'Pegawai & Peran Tim',
+        aksi: form.jenis === 'pegawai' ? 'Tambah pegawai' : 'Tambah peran tim',
+        ringkasan: form.jenis === 'pegawai'
+          ? `Pegawai baru ditambahkan: ${nama}`
+          : `Peran tim baru ditambahkan: ${nama}`,
+        detail: [
+          {
+            label: form.jenis === 'pegawai' ? 'Pegawai baru' : 'Peran tim baru',
+            sesudah: nama,
+          },
+        ],
+      })
+      setForm(null)
+    }
   }
 
   const hapusPegawai = (item: PegawaiOption) => {
@@ -89,7 +111,19 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
     }
     const peringatan = item.emailLogin ? ` Pegawai ini terhubung ke akun login (${item.emailLogin}); akun itu akan kehilangan peran dari tabel Pegawai.` : ''
     if (!window.confirm(`Hapus pegawai "${item.nama}"?${peringatan}`)) return
-    void run(() => spiDataService.deletePegawai(item.id))
+    void run(() => spiDataService.deletePegawai(item.id)).then((ok) => {
+      if (ok) {
+        riwayatKonfigurasiService.catat({
+          area: 'Pegawai & Peran Tim',
+          aksi: 'Hapus pegawai',
+          ringkasan: `Pegawai "${item.nama}" dihapus`,
+          detail: [
+            { label: 'Pegawai dihapus', sebelum: item.nama },
+            ...(item.emailLogin ? [{ label: 'Email login terkait', keterangan: item.emailLogin }] : []),
+          ],
+        })
+      }
+    })
   }
 
   const hapusPeranTim = (item: PeranTimOption) => {
@@ -99,8 +133,20 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
       return
     }
     if (!window.confirm(`Hapus peran tim "${item.nama}"?`)) return
-    void run(() => spiDataService.deletePeranTim(item.id))
+    void run(() => spiDataService.deletePeranTim(item.id)).then((ok) => {
+      if (ok) {
+        riwayatKonfigurasiService.catat({
+          area: 'Pegawai & Peran Tim',
+          aksi: 'Hapus peran tim',
+          ringkasan: `Peran tim "${item.nama}" dihapus`,
+          detail: [{ label: 'Peran tim dihapus', sebelum: item.nama }],
+        })
+      }
+    })
   }
+
+  const pagedPegawai = paginateItems(pegawai, pagePegawai, pageSizePegawai)
+  const pagedPeran = paginateItems(peranTim, pagePeran, pageSizePeran)
 
   return (
     <>
@@ -117,7 +163,7 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
             {canEdit && <button type="button" className="renstra-new pt-tambah" disabled={busy} onClick={() => bukaForm('pegawai')}>Tambah</button>}
           </div>
           <ul className="pt-list">
-            {pegawai.map((item) => (
+            {pagedPegawai.items.map((item) => (
               <li key={item.id}>
                 <span>{item.nama}</span>
                 {canEdit && <button type="button" className="renstra-btn renstra-btn--danger" disabled={busy} onClick={() => hapusPegawai(item)}>Hapus</button>}
@@ -125,6 +171,14 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
             ))}
             {pegawai.length === 0 && !loading && <li className="renstra-muted">Belum ada pegawai.</li>}
           </ul>
+          <TablePagination
+            totalItems={pegawai.length}
+            page={pagedPegawai.safePage}
+            pageSize={pageSizePegawai}
+            onPageChange={setPagePegawai}
+            onPageSizeChange={setPageSizePegawai}
+            itemLabel="pegawai"
+          />
         </section>
 
         <section className="pp-card pt-card pt-card--peran">
@@ -136,7 +190,7 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
             {canEdit && <button type="button" className="renstra-new pt-tambah" disabled={busy} onClick={() => bukaForm('peranTim')}>Tambah</button>}
           </div>
           <ul className="pt-list">
-            {peranTim.map((item) => (
+            {pagedPeran.items.map((item) => (
               <li key={item.id} className={item.penandaQa ? 'pt-sistem' : ''}>
                 {item.penandaQa ? (
                   <div>
@@ -153,6 +207,14 @@ export default function PegawaiPeranTimPanel({ canEdit }: PegawaiPeranTimPanelPr
             ))}
             {peranTim.length === 0 && !loading && <li className="renstra-muted">Belum ada peran tim.</li>}
           </ul>
+          <TablePagination
+            totalItems={peranTim.length}
+            page={pagedPeran.safePage}
+            pageSize={pageSizePeran}
+            onPageChange={setPagePeran}
+            onPageSizeChange={setPageSizePeran}
+            itemLabel="peran tim"
+          />
         </section>
       </div>
 

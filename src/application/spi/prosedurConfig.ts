@@ -21,6 +21,7 @@ export const HALAMAN_KUNCI: { kunci: string; halaman: string }[] = [
   { kunci: 'alur', halaman: SPI_PAGES.alur },
   { kunci: 'prosedur', halaman: SPI_PAGES.prosedur },
   { kunci: 'ai', halaman: SPI_PAGES.ai },
+  { kunci: 'dataAkun', halaman: SPI_PAGES.dataAkun },
 ]
 
 /** Nama dokumen di berkas -> kode `asdp_spi_jenis_dokumen`. */

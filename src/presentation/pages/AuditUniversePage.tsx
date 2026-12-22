@@ -6,7 +6,28 @@ import {
   Asdp_spi_universe_versisasdp_spi_status as STATUS_VERSI,
 } from '../../generated/models/Asdp_spi_universe_versisModel'
 import { currentUserEmail, currentUserName } from '../../infrastructure/auth/powerAppsUserContext'
+import {
+  FILTER_AUDIT_UNIVERSE_DEFAULT,
+  adaFilterAuditUniverseAktif,
+  adaFilterPenyaringanAktif,
+  daftarUnitAuditUniverse,
+  filterAuditUniverse,
+  skorAuditUniverse,
+  tingkatDariSkor,
+  type AuditUniverseFilterState,
+  type FilterRenstraAuditUniverse,
+  type TingkatRisikoAuditUniverse,
+  type UrutAuditUniverse,
+} from '../../application/spi/auditUniverseFilter'
 import { hariIniJakarta } from '../../application/spi/berandaCalculator'
+import {
+  bacaBaselineUniverse,
+  formatCatatanPerubahan,
+  hapusBaselineUniverse,
+  hitungDiffUniverse,
+  ringkasanKosong,
+  simpanBaselineUniverse,
+} from '../../application/spi/perubahanTracker'
 import { SPI_JENIS_DOKUMEN } from '../../application/spi/SpiApprovalService'
 import { spiApprovalService, spiDataService } from '../../infrastructure/container'
 import {
@@ -17,6 +38,9 @@ import {
   type RenstraRecord,
   type UniverseVersiRecord,
 } from '../../application/spi/spiTypes'
+import { ProcedureFlowchart, type FlowNode } from '../components/ProcedureFlowchart'
+import { paginateItems } from '../components/pagination'
+import { TablePagination } from '../components/TablePagination'
 import './SpiPages.css'
 import './RenstraTahunanPage.css'
 import './AuditUniversePage.css'
@@ -42,16 +66,7 @@ const STATUS_BADGE: Record<number, string> = {
   40: 'renstra-badge--tolak',
 }
 
-type Tingkat = 'tinggi' | 'sedang' | 'rendah'
-
-/** Aturan tingkat risiko (sama dengan yang ditulis ke Dataverse): >=15 Tinggi, 8-14 Sedang, <8 Rendah. */
-function tingkatDariSkor(skor: number): Tingkat {
-  if (skor >= 15) return 'tinggi'
-  if (skor >= 8) return 'sedang'
-  return 'rendah'
-}
-
-const TINGKAT_LABEL: Record<Tingkat, string> = { tinggi: 'Tinggi', sedang: 'Sedang', rendah: 'Rendah' }
+const TINGKAT_LABEL: Record<TingkatRisikoAuditUniverse, string> = { tinggi: 'Tinggi', sedang: 'Sedang', rendah: 'Rendah' }
 
 function RisikoBadge({ skor }: { skor: number }) {
   const tingkat = tingkatDariSkor(skor)
@@ -92,13 +107,16 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
   const [renstraItems, setRenstraItems] = useState<RenstraItemRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<AuditUniverseFilterState>(FILTER_AUDIT_UNIVERSE_DEFAULT)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(8)
   const [form, setForm] = useState<FormState | null>(null)
   const [formErrors, setFormErrors] = useState<FormErrors>({})
   const [busy, setBusy] = useState(false)
   const [, setFlowVersion] = useState(0)
   const [pernahDisetujui, setPernahDisetujui] = useState(false)
   const [konfirmasiPerubahan, setKonfirmasiPerubahan] = useState(false)
+  const [procOpen, setProcOpen] = useState(false)
   /** Alasan sebuah tombol tidak bisa dipakai; tampil tepat di bawah toolbar. */
   const [peringatan, setPeringatan] = useState<string | null>(null)
   const peringatanRef = useRef<HTMLDivElement | null>(null)
@@ -149,14 +167,27 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
   const status = versi?.status ?? STATUS_DRAF
   const statusLabel = STATUS_VERSI[status as keyof typeof STATUS_VERSI] ?? '—'
 
+  // Bersihkan baseline perubahan saat daftar sudah kembali berstatus Disetujui.
+  useEffect(() => {
+    if (versi && status === STATUS_DISETUJUI) hapusBaselineUniverse(versi.id)
+  }, [versi, status])
+
+  const diffLokal = useMemo(() => {
+    if (!versi || status === STATUS_DISETUJUI) return ringkasanKosong()
+    const baseline = bacaBaselineUniverse(versi.id)
+    if (!baseline) return ringkasanKosong()
+    return hitungDiffUniverse(baseline, daftar)
+  }, [versi, status, daftar])
+
   // Aturan penguncian: hanya Draf dan Ditolak yang boleh diubah.
   const terkunci = status === STATUS_PROSES || status === STATUS_DISETUJUI
   const bisaUbah = canEdit && !terkunci
-  const bisaAjukan = bisaUbah && daftar.length > 0
+  const bolehMengajukan = spiApprovalService.bolehMengajukan(SPI_JENIS_DOKUMEN.auditUniverse)
+  const bisaAjukan = bisaUbah && daftar.length > 0 && bolehMengajukan
   const ulang = status === STATUS_DITOLAK
   /** Daftar yang pernah disetujui lalu dibuka lagi untuk diubah: pengajuannya disebut perubahan. */
   const revisi = pernahDisetujui && (status === STATUS_DRAF || status === STATUS_DITOLAK)
-  const bisaAjukanPerubahan = canEdit && status === STATUS_DISETUJUI
+  const bisaAjukanPerubahan = canEdit && status === STATUS_DISETUJUI && bolehMengajukan
 
   /** Null = boleh mengubah daftar; selain itu alasan yang ditampilkan saat tombol diklik. */
   const alasanTerkunci = !canEdit
@@ -188,8 +219,7 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
   }, [renstra, renstraItems])
 
   const hitung = useMemo(() => {
-    const skor = (item: AuditUniverseRecord) => item.skorRisiko ?? item.kemungkinan * item.dampak
-    const tingkat = daftar.map((item) => tingkatDariSkor(skor(item)))
+    const tingkat = daftar.map((item) => tingkatDariSkor(skorAuditUniverse(item)))
     return {
       total: daftar.length,
       tinggi: tingkat.filter((t) => t === 'tinggi').length,
@@ -198,18 +228,40 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
     }
   }, [daftar])
 
-  const tampil = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return daftar
-      .filter(
-        (item) =>
-          !q ||
-          [item.namaObjek, item.unitFungsi, KATEGORI[item.kategori as keyof typeof KATEGORI] ?? ''].some((v) =>
-            v.toLowerCase().includes(q),
-          ),
-      )
-      .sort((a, b) => (b.skorRisiko ?? b.kemungkinan * b.dampak) - (a.skorRisiko ?? a.kemungkinan * a.dampak))
-  }, [daftar, query])
+  const unitOpsi = useMemo(() => {
+    const daftarUnit = daftarUnitAuditUniverse(daftar)
+    if (filter.unitFungsi && !daftarUnit.some((u) => u.toLowerCase() === filter.unitFungsi.toLowerCase())) {
+      return [filter.unitFungsi, ...daftarUnit]
+    }
+    return daftarUnit
+  }, [daftar, filter.unitFungsi])
+
+  const ubahFilter = <K extends keyof AuditUniverseFilterState>(kunci: K, nilai: AuditUniverseFilterState[K]) => {
+    setFilter((prev) => ({ ...prev, [kunci]: nilai }))
+    setPage(1)
+  }
+
+  const toggleTileRisiko = (tingkat: '' | TingkatRisikoAuditUniverse) => {
+    setFilter((prev) => ({
+      ...prev,
+      tingkatRisiko: tingkat === '' || prev.tingkatRisiko === tingkat ? '' : tingkat,
+    }))
+    setPage(1)
+  }
+
+  const resetFilter = () => {
+    setFilter(FILTER_AUDIT_UNIVERSE_DEFAULT)
+    setPage(1)
+  }
+
+  const filterPenyaringanAktif = adaFilterPenyaringanAktif(filter)
+  const filterAktif = adaFilterAuditUniverseAktif(filter)
+
+  const tampil = useMemo(
+    () => filterAuditUniverse(daftar, filter, tahunRenstraByAu, KATEGORI),
+    [daftar, filter, tahunRenstraByAu],
+  )
+  const pagedTampil = useMemo(() => paginateItems(tampil, page, pageSize), [tampil, page, pageSize])
 
   const run = async (action: () => Promise<void>): Promise<boolean> => {
     setBusy(true)
@@ -297,7 +349,7 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
     const dipakai = tahunRenstraByAu.get(item.id)
     if (dipakai && dipakai.length > 0) {
       return tampilkanAlasan(
-        `"${item.namaObjek}" tidak bisa dihapus karena masih dipakai di Renstra ${dipakai.join(', ')}. Hapus dulu dari Renstra tersebut.`,
+        `"${item.namaObjek}" tidak bisa dihapus karena masih dipakai di PKAIT ${dipakai.join(', ')}. Hapus dulu dari PKAIT tersebut.`,
       )
     }
     setPeringatan(null)
@@ -307,20 +359,27 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
 
   const ajukan = () => {
     if (!versi || !bisaAjukan) return
-    void run(() =>
-      spiDataService.ajukanUniverse({
+    const baseline = bacaBaselineUniverse(versi.id)
+    const diff = baseline ? hitungDiffUniverse(baseline, daftar) : ringkasanKosong()
+    const catatan = diff.hasDiff ? formatCatatanPerubahan(diff) : undefined
+    void run(async () => {
+      await spiDataService.ajukanUniverse({
         versiId: versi.id,
         judul: `${revisi ? 'Perubahan Audit Universe' : 'Audit Universe'} ${versi.nama}`.trim(),
         tanggal: hariIniJakarta(),
         pembuat: namaPeran || 'Pengaju',
+        catatan,
         tahap: flow.map((step) => ({ urutan: step.urutan, peranId: step.peranId, nama: step.peranPenyetuju })),
-      }),
-    )
+      })
+      // Simpan snapshot pengajuan jika belum ada baseline agar bila ditolak & direvisi, perubahannya tetap terlacak.
+      if (!baseline) simpanBaselineUniverse(versi.id, daftar)
+    })
   }
 
   /** Buka daftar yang sudah disetujui kembali sebagai Draf; setelah diubah, pengajuannya melewati alur persetujuan lagi. */
   const mulaiPerubahan = () => {
     if (!versi || !bisaAjukanPerubahan) return
+    simpanBaselineUniverse(versi.id, daftar)
     setKonfirmasiPerubahan(false)
     void run(() => spiDataService.updateUniverseVersiStatus(versi.id, STATUS_DRAF))
   }
@@ -331,88 +390,196 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
     <div className="renstra-page">
       <header className="renstra-head">
         <h1>Audit Universe</h1>
-        <p>Objek audit dan skor risikonya (kemungkinan x dampak) sebagai dasar prioritas Renstra.</p>
+        <p>Objek audit dan skor risikonya (kemungkinan x dampak) sebagai dasar prioritas PKAIT (Program Kerja Audit Internal Tahunan).</p>
       </header>
 
       {error && <div className="renstra-alert" role="alert">{error}</div>}
 
-      <section className="renstra-proc">
-        <h2>Prosedur persetujuan Audit Universe</h2>
-        <p>
-          Diajukan dan disetujui bertahap sesuai urutan di bawah. Diagram ini mengikuti Alur Persetujuan dan akses
-          peran, sehingga ikut berubah bila prosedur diubah.
-        </p>
-        <div className="renstra-flow">
-          <div className="renstra-step renstra-step--draf">
-            <strong>1. Susun daftar objek</strong>
-            <span>Status Draf · Auditor Tata Kelola</span>
-          </div>
-          <span className="renstra-arrow">→</span>
-          <div className="renstra-step renstra-step--ajukan">
-            <strong>2. Ajukan</strong>
-            <span>Status Proses pengajuan</span>
-          </div>
-          {flow.map((step, index) => (
-            <span key={step.id} style={{ display: 'contents' }}>
-              <span className="renstra-arrow">→</span>
-              <div className="renstra-step renstra-step--tahap">
-                <strong>Tahap {index + 1}: {step.peranPenyetuju}</strong>
-                <span>Meninjau dan memutuskan</span>
-              </div>
-            </span>
-          ))}
-          <span className="renstra-arrow">→</span>
-          <div className="renstra-step renstra-step--ok">
-            <strong>Disetujui</strong>
-            <span>Daftar menjadi dasar usulan Renstra</span>
-          </div>
-        </div>
-        <div className="renstra-reject">
-          <div className="renstra-reject__box"><strong>Ditolak</strong> di tahap mana pun</div>
-          <span className="renstra-arrow">→</span>
-          <span className="renstra-reject__text">
-            Status menjadi Ditolak dan daftar dikembalikan ke penyusun untuk diperbaiki, lalu diajukan ulang dari
-            tahap 1.
-          </span>
-        </div>
-        <p className="renstra-after">
-          Selama Proses pengajuan dan setelah Disetujui, daftar dikunci: tambah, ubah, dan hapus objek dinonaktifkan.
-          Saat Ditolak, daftar bisa diperbaiki dan diajukan ulang.
-        </p>
-      </section>
+      <ProcedureFlowchart
+        title="Prosedur persetujuan Audit Universe"
+        summary={`Draf → Ajukan → ${flow.map((s) => s.peranPenyetuju).join(' → ') || 'Penyetuju'} → Disetujui`}
+        description="Diajukan dan disetujui bertahap sesuai urutan berikut. Diagram ini mengikuti Alur Persetujuan dan akses peran, sehingga otomatis menyesuaikan bila prosedur diubah."
+        open={procOpen}
+        onToggle={() => setProcOpen((v) => !v)}
+        nodes={[
+          {
+            id: 'draf',
+            badge: 'Penyusunan',
+            title: 'Susun daftar objek',
+            subtitle: 'Status Draf',
+            meta: 'Auditor Tata Kelola',
+            tone: 'slate',
+          },
+          {
+            id: 'ajukan',
+            badge: 'Pengajuan',
+            title: 'Ajukan persetujuan',
+            subtitle: 'Status Proses pengajuan',
+            meta: 'Daftar dikunci sementara',
+            tone: 'amber',
+          },
+          ...flow.map<FlowNode>((step, index) => ({
+            id: step.id,
+            badge: `Tahap ${index + 1}`,
+            title: step.peranPenyetuju,
+            subtitle: 'Meninjau dan memutuskan',
+            tone: index % 2 === 0 ? 'sky' : 'indigo',
+          })),
+          {
+            id: 'disetujui',
+            badge: 'Final',
+            title: 'Disetujui',
+            subtitle: 'Dasar usulan PKAIT (Program Kerja Audit Internal Tahunan)',
+            tone: 'emerald',
+          },
+        ]}
+        rejectNote={{
+          label: 'Ditolak di tahap mana pun',
+          description: 'Status menjadi Ditolak dan daftar dikembalikan ke penyusun untuk diperbaiki, lalu diajukan ulang dari tahap 1.',
+        }}
+        footnote="Selama Proses pengajuan dan setelah Disetujui, daftar dikunci (tambah, ubah, hapus dinonaktifkan). Saat Ditolak, daftar dapat diperbaiki dan diajukan ulang."
+      />
 
       <div className="renstra-tiles au-tiles">
-        <div className="renstra-tile"><span>Objek audit</span><strong>{hitung.total}</strong></div>
-        <div className="renstra-tile"><span>Risiko tinggi</span><strong>{hitung.tinggi}</strong></div>
-        <div className="renstra-tile"><span>Risiko sedang</span><strong>{hitung.sedang}</strong></div>
-        <div className="renstra-tile"><span>Risiko rendah</span><strong>{hitung.rendah}</strong></div>
+        <button
+          type="button"
+          className={`renstra-tile au-tile-btn${filter.tingkatRisiko === '' ? ' is-active' : ''}`}
+          aria-pressed={filter.tingkatRisiko === ''}
+          onClick={() => toggleTileRisiko('')}
+        >
+          <span>Objek audit</span>
+          <strong>{hitung.total}</strong>
+        </button>
+        <button
+          type="button"
+          className={`renstra-tile au-tile-btn au-tile-btn--tinggi${filter.tingkatRisiko === 'tinggi' ? ' is-active' : ''}`}
+          aria-pressed={filter.tingkatRisiko === 'tinggi'}
+          onClick={() => toggleTileRisiko('tinggi')}
+        >
+          <span>Risiko tinggi</span>
+          <strong>{hitung.tinggi}</strong>
+        </button>
+        <button
+          type="button"
+          className={`renstra-tile au-tile-btn au-tile-btn--sedang${filter.tingkatRisiko === 'sedang' ? ' is-active' : ''}`}
+          aria-pressed={filter.tingkatRisiko === 'sedang'}
+          onClick={() => toggleTileRisiko('sedang')}
+        >
+          <span>Risiko sedang</span>
+          <strong>{hitung.sedang}</strong>
+        </button>
+        <button
+          type="button"
+          className={`renstra-tile au-tile-btn au-tile-btn--rendah${filter.tingkatRisiko === 'rendah' ? ' is-active' : ''}`}
+          aria-pressed={filter.tingkatRisiko === 'rendah'}
+          onClick={() => toggleTileRisiko('rendah')}
+        >
+          <span>Risiko rendah</span>
+          <strong>{hitung.rendah}</strong>
+        </button>
       </div>
 
-      <div className="au-toolbar">
-        <input
-          type="search"
-          className="au-search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari objek, unit, atau kategori"
-          aria-label="Cari objek audit"
-        />
-        <span className={`renstra-badge ${STATUS_BADGE[status] ?? 'renstra-badge--draf'}`}>{statusLabel}</span>
-        <div className="au-toolbar__actions">
-          <button type="button" className={`renstra-new${alasanTerkunci ? ' is-locked' : ''}`} aria-disabled={!!alasanTerkunci} disabled={busy} onClick={bukaTambah}>
-            Tambah objek audit
-          </button>
-          <button type="button" className="renstra-new" disabled={!bisaAjukan || busy} onClick={ajukan}>
-            {revisi
-              ? `${ulang ? 'Ajukan ulang perubahan' : 'Ajukan perubahan'} ke ${penyetuju}`
-              : ulang
-                ? `Ajukan ulang ke ${penyetuju}`
-                : `Ajukan ke ${penyetuju}`}
-          </button>
-          {bisaAjukanPerubahan && (
-            <button type="button" className="renstra-new" disabled={busy} onClick={() => setKonfirmasiPerubahan(true)}>
-              Ajukan perubahan
+      <div className="au-toolbar au-toolbar--stacked">
+        <div className="au-toolbar__top">
+          <input
+            type="search"
+            className="au-search"
+            value={filter.query}
+            onChange={(event) => ubahFilter('query', event.target.value)}
+            placeholder="Cari objek, unit, kategori, pembuat, atau tahun PKAIT…"
+            aria-label="Cari objek audit"
+          />
+          <span className={`renstra-badge ${STATUS_BADGE[status] ?? 'renstra-badge--draf'}`}>{statusLabel}</span>
+          <div className="au-toolbar__actions">
+            <button type="button" className={`renstra-new${alasanTerkunci ? ' is-locked' : ''}`} aria-disabled={!!alasanTerkunci} disabled={busy} onClick={bukaTambah}>
+              Tambah objek audit
             </button>
+            <button type="button" className="renstra-new" disabled={!bisaAjukan || busy} onClick={ajukan}>
+              {revisi
+                ? `${ulang ? 'Ajukan ulang perubahan' : 'Ajukan perubahan'} ke ${penyetuju}`
+                : ulang
+                  ? `Ajukan ulang ke ${penyetuju}`
+                  : `Ajukan ke ${penyetuju}`}
+            </button>
+            {bisaAjukanPerubahan && (
+              <button type="button" className="renstra-new" disabled={busy} onClick={() => setKonfirmasiPerubahan(true)}>
+                Ajukan perubahan
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="au-toolbar__filters" role="region" aria-label="Filter pencarian Audit Universe">
+          <select
+            className="au-select"
+            value={filter.kategori}
+            onChange={(event) => ubahFilter('kategori', event.target.value)}
+            aria-label="Filter kategori"
+          >
+            <option value="">Semua kategori</option>
+            {Object.entries(KATEGORI).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+
+          <select
+            className="au-select"
+            value={filter.tingkatRisiko}
+            onChange={(event) => ubahFilter('tingkatRisiko', event.target.value as '' | TingkatRisikoAuditUniverse)}
+            aria-label="Filter tingkat risiko"
+          >
+            <option value="">Semua tingkat risiko</option>
+            <option value="tinggi">Risiko tinggi (≥ 15)</option>
+            <option value="sedang">Risiko sedang (8–14)</option>
+            <option value="rendah">Risiko rendah (&lt; 8)</option>
+          </select>
+
+          <select
+            className="au-select au-select--unit"
+            value={filter.unitFungsi}
+            onChange={(event) => ubahFilter('unitFungsi', event.target.value)}
+            aria-label="Filter unit pemilik"
+          >
+            <option value="">Semua unit / fungsi</option>
+            {unitOpsi.map((unit) => (
+              <option key={unit} value={unit}>{unit}</option>
+            ))}
+          </select>
+
+          <select
+            className="au-select"
+            value={filter.statusRenstra}
+            onChange={(event) => ubahFilter('statusRenstra', event.target.value as FilterRenstraAuditUniverse)}
+            aria-label="Filter status PKAIT"
+          >
+            <option value="semua">Semua status PKAIT</option>
+            <option value="masuk">Sudah masuk PKAIT</option>
+            <option value="belum">Belum masuk PKAIT</option>
+          </select>
+
+          <select
+            className="au-select"
+            value={filter.urut}
+            onChange={(event) => ubahFilter('urut', event.target.value as UrutAuditUniverse)}
+            aria-label="Urutkan objek audit"
+          >
+            <option value="skor_desc">Urut: Risiko tertinggi</option>
+            <option value="skor_asc">Urut: Risiko terendah</option>
+            <option value="nama_asc">Urut: Nama A–Z</option>
+            <option value="nama_desc">Urut: Nama Z–A</option>
+          </select>
+
+          {filterAktif && (
+            <div className="au-filter-meta">
+              {filterPenyaringanAktif && (
+                <span className="au-filter-count">
+                  Menampilkan <strong>{tampil.length}</strong> dari {daftar.length} objek
+                </span>
+              )}
+              <button type="button" className="renstra-btn au-filter-reset" onClick={resetFilter}>
+                Reset filter
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -445,28 +612,47 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
         </div>
       )}
       {revisi && status === STATUS_DRAF && (
-        <p className="renstra-muted">Daftar sedang diubah. Klik "Ajukan perubahan ke {penyetuju}" setelah selesai.</p>
+        <p className="renstra-muted">
+          Daftar sedang diubah. Klik &ldquo;Ajukan perubahan ke {penyetuju}&rdquo; setelah selesai.
+          {diffLokal.hasDiff && (
+            <>
+              {' '}Perubahan tercatat: <strong>{diffLokal.ditambah.length} ditambah</strong>,{' '}
+              <strong>{diffLokal.diubah.length} diubah</strong>,{' '}
+              <strong>{diffLokal.dihapus.length} dihapus</strong>.
+            </>
+          )}
+        </p>
       )}
       {!canEdit && <p className="renstra-muted">Hak ubah tidak tersedia untuk peran ini.</p>}
 
       <section className="renstra-table renstra-table--detail au-scroll">
+        <div className="spi-table-scroll">
         <table>
           <thead>
             <tr>
               <th>Objek audit</th><th>Kategori</th><th>Kemungkinan</th><th>Dampak</th>
-              <th>Skor risiko</th><th>Ditambahkan oleh</th><th>Masuk Renstra</th><th>Aksi</th>
+              <th>Skor risiko</th><th>Ditambahkan oleh</th><th>Masuk PKAIT</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody>
-            {tampil.map((item) => {
+            {pagedTampil.items.map((item) => {
               const skor = item.skorRisiko ?? item.kemungkinan * item.dampak
               const tingkat = tingkatDariSkor(skor)
               const tahunRenstra = tahunRenstraByAu.get(item.id)
+              const itemBaru = diffLokal.ditambahIds.has(item.id)
+              const itemDiubah = diffLokal.diubahById.get(item.id)
               return (
                 <tr key={item.id}>
                   <td>
-                    <div className="renstra-plan">{item.namaObjek}</div>
+                    <div className="renstra-plan">
+                      {item.namaObjek}
+                      {itemBaru && <span className="renstra-badge renstra-badge--ok" style={{ marginLeft: 8 }}>Baru</span>}
+                      {itemDiubah && <span className="renstra-badge renstra-badge--proses" style={{ marginLeft: 8 }}>Diubah</span>}
+                    </div>
                     <small className="renstra-muted">{item.unitFungsi}</small>
+                    {itemDiubah && (
+                      <div><small className="renstra-muted">Perubahan: {itemDiubah.rincian}</small></div>
+                    )}
                   </td>
                   <td>{KATEGORI[item.kategori as keyof typeof KATEGORI] ?? '—'}</td>
                   <td>{item.kemungkinan} / 5</td>
@@ -498,10 +684,34 @@ export default function AuditUniversePage({ canEdit, namaPeran }: AuditUniverseP
               )
             })}
             {tampil.length === 0 && (
-              <tr><td colSpan={8} className="renstra-empty">{loading ? 'Memuat…' : 'Tidak ada objek audit.'}</td></tr>
+              <tr>
+                <td colSpan={8} className="renstra-empty">
+                  {loading ? (
+                    'Memuat…'
+                  ) : filterPenyaringanAktif && daftar.length > 0 ? (
+                    <div className="au-empty-filtered">
+                      <span>Tidak ada objek audit yang cocok dengan filter pencarian.</span>
+                      <button type="button" className="renstra-btn" onClick={resetFilter}>
+                        Reset filter
+                      </button>
+                    </div>
+                  ) : (
+                    'Tidak ada objek audit.'
+                  )}
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
+        </div>
+        <TablePagination
+          totalItems={tampil.length}
+          page={pagedTampil.safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="objek audit"
+        />
       </section>
 
       {form && (

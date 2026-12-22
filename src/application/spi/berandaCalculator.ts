@@ -9,11 +9,14 @@ import {
   type KartuPenugasan,
   type LangkahBeranda,
   type PenugasanBeranda,
+  type PersetujuanBeranda,
   type PerluPerhatianItem,
   type ProgresPenugasanItem,
   type StatusInfo,
   type StatusLangkahKind,
+  type TahapPersetujuanBeranda,
 } from './berandaTypes'
+import { SPI_NAMA_TAHAP_KETUA_TIM, SPI_PERAN_KETUA_TIM_ID } from './spiTypes'
 
 const STATUS_SETUJU = 30
 const STATUS_MENUNGGU = 10
@@ -21,6 +24,95 @@ const STATUS_TEMUAN_CLOSED = 40
 const BATAS_BERANDA = 8
 const HARI_DEKAT = 14
 const HARI_JAUH = 30
+
+function normalizeId(value: string | null | undefined): string {
+  return (value ?? '').trim().toLowerCase()
+}
+
+function normalizeNama(value: string | null | undefined): string {
+  return (value ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/** True bila nama peran tim menandakan Ketua Tim (mis. "Ketua Tim Audit", "Ketua Tim"). */
+export function adalahPeranKetuaTim(namaPeranTim: string | null | undefined): boolean {
+  return /ketua\s*tim/i.test((namaPeranTim ?? '').trim())
+}
+
+/**
+ * True bila pegawai aktif terdaftar sebagai Ketua Tim pada penugasan ini.
+ * Utama memakai `pegawaiId` (`asdp_spi_pegawaiid`); cadangan nama hanya bila
+ * `ketuaTimIds` kosong (data lama tanpa lookup pegawai).
+ */
+export function adalahKetuaTimPenugasan(
+  penugasan: Pick<PenugasanBeranda, 'ketuaTimIds' | 'ketuaTimNama'> | undefined,
+  pegawaiId?: string | null,
+  employeeName?: string | null,
+): boolean {
+  if (!penugasan) return false
+  const targetId = normalizeId(pegawaiId)
+  const daftarIds = (penugasan.ketuaTimIds ?? []).map(normalizeId).filter(Boolean)
+  if (targetId && daftarIds.length > 0) {
+    return daftarIds.includes(targetId)
+  }
+  if (daftarIds.length === 0) {
+    const targetNama = normalizeNama(employeeName)
+    if (targetNama) {
+      return (penugasan.ketuaTimNama ?? []).some((nama) => normalizeNama(nama) === targetNama)
+    }
+  }
+  return false
+}
+
+/** True bila tahap persetujuan diarahkan ke Ketua Tim aktif penugasan (bukan peran statis). */
+export function adalahTahapKetuaTim(
+  tahap: Pick<TahapPersetujuanBeranda, 'peranId' | 'namaTahap'> | null | undefined,
+): boolean {
+  if (!tahap) return false
+  if (tahap.peranId === SPI_PERAN_KETUA_TIM_ID) return true
+  return adalahPeranKetuaTim(tahap.namaTahap)
+}
+
+export interface WewenangTahapResult {
+  boleh: boolean
+  lewatPeran: boolean
+  lewatKetuaTim: boolean
+  adalahTahapKetuaTim: boolean
+}
+
+/**
+ * Tentukan apakah pengguna aktif boleh memutuskan tahap aktif persetujuan.
+ * - Tahap `Ketua Tim Penugasan`: hanya Ketua Tim aktif pada penugasan terkait (atau Superuser).
+ * - Tahap peran biasa: peran yang cocok dengan `tahap.peranId` (atau Superuser).
+ */
+export function wewenangTahapPersetujuan(params: {
+  tahap: Pick<TahapPersetujuanBeranda, 'peranId' | 'namaTahap'> | null | undefined
+  peran: BerandaOpsi['peran']
+  penugasan?: Pick<PenugasanBeranda, 'ketuaTimIds' | 'ketuaTimNama'>
+  pegawaiId?: string | null
+  employeeName?: string | null
+}): WewenangTahapResult {
+  const { tahap, peran, penugasan, pegawaiId, employeeName } = params
+  const tahapKetua = adalahTahapKetuaTim(tahap)
+  if (tahapKetua) {
+    const lewatPeran = Boolean(peran?.bawaanSistem)
+    const lewatKetuaTim = adalahKetuaTimPenugasan(penugasan, pegawaiId, employeeName)
+    return {
+      boleh: lewatPeran || lewatKetuaTim,
+      lewatPeran,
+      lewatKetuaTim,
+      adalahTahapKetuaTim: true,
+    }
+  }
+  const lewatPeran = Boolean(
+    peran && (peran.bawaanSistem || (tahap?.peranId ? (peran.gabunganIds ?? [peran.id]).includes(tahap.peranId) : false)),
+  )
+  return {
+    boleh: lewatPeran,
+    lewatPeran,
+    lewatKetuaTim: false,
+    adalahTahapKetuaTim: false,
+  }
+}
 
 const BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -31,6 +123,15 @@ const BULAN = [
  * Ambil bagian `YYYY-MM-DD` apa adanya. Tidak ada konversi zona/timezone:
  * `2026-04-09T00:00:00Z` tetap `2026-04-09`.
  */
+/** Dataverse (CrmDateTime) menolak tanggal sebelum 1753; batasi ke rentang tahun yang wajar. */
+export const TAHUN_MIN_TANGGAL = 2000
+export const TAHUN_MAX_TANGGAL = 2100
+
+export function tanggalDalamRentang(value: string): boolean {
+  const tahun = Number(value.slice(0, 4))
+  return Number.isInteger(tahun) && tahun >= TAHUN_MIN_TANGGAL && tahun <= TAHUN_MAX_TANGGAL
+}
+
 export function potongTanggal(value: string | null | undefined): string {
   if (!value) return ''
   const bagian = value.slice(0, 10)
@@ -87,7 +188,23 @@ function selesai(kind: StatusLangkahKind | StatusInfo['kind']): boolean {
   return kind === 'selesaiTepatWaktu' || kind === 'selesaiTerlambat'
 }
 
-export function statusPenugasan(penugasan: PenugasanBeranda, hariIni: string): StatusInfo {
+/** ID penugasan yang persetujuan realisasi biayanya sudah disetujui (status Terealisasi). */
+export function penugasanTerealisasiIds(persetujuan: PersetujuanBeranda[]): Set<string> {
+  return new Set(
+    persetujuan
+      .filter((item) => item.penugasanId && item.judul.startsWith('[Realisasi biaya]') && item.status === 20)
+      .map((item) => item.penugasanId as string),
+  )
+}
+
+export function statusPenugasan(
+  penugasan: PenugasanBeranda,
+  hariIni: string,
+  terealisasiIds?: ReadonlySet<string>,
+): StatusInfo {
+  if (terealisasiIds?.has(penugasan.id)) {
+    return status('terealisasi', 'Terealisasi', 'hijau')
+  }
   if (penugasan.statusPersetujuan !== STATUS_SETUJU) {
     return status('belumDisetujui', penugasan.statusPersetujuanLabel || 'Belum disetujui', 'abu')
   }
@@ -95,8 +212,10 @@ export function statusPenugasan(penugasan: PenugasanBeranda, hariIni: string): S
     return status('belumAdaLangkah', 'Belum ada langkah', 'abu')
   }
   const daftar = penugasan.langkah.map((langkah) => statusLangkah(langkah, hariIni))
-  if (daftar.every((item) => selesai(item.kind))) {
-    return daftar.some((item) => item.kind === 'selesaiTerlambat')
+  const terakhir = daftar[daftar.length - 1]
+  // Penugasan dianggap selesai bila semua langkah selesai ATAU langkah akhir sudah memiliki realisasi selesai (tombol "Selesaikan penugasan").
+  if (daftar.every((item) => selesai(item.kind)) || (terakhir && selesai(terakhir.kind))) {
+    return (terakhir?.kind === 'selesaiTerlambat' || daftar.some((item) => item.kind === 'selesaiTerlambat'))
       ? status('selesai', 'Selesai terlambat', 'hijau')
       : status('selesai', 'Selesai', 'hijau')
   }
@@ -107,8 +226,12 @@ export function statusPenugasan(penugasan: PenugasanBeranda, hariIni: string): S
 function progres(
   penugasan: PenugasanBeranda,
   hariIni: string,
+  st: StatusInfo,
 ): { selesai: number; total: number; progres: number } {
   const total = penugasan.langkah.length
+  if (st.kind === 'selesai' || st.kind === 'terealisasi') {
+    return { selesai: total, total, progres: 100 }
+  }
   const selesaiCount = penugasan.langkah.filter((langkah) =>
     selesai(statusLangkah(langkah, hariIni).kind),
   ).length
@@ -116,12 +239,17 @@ function progres(
   return { selesai: selesaiCount, total, progres: angka }
 }
 
-function buatKartu(penugasan: PenugasanBeranda, hariIni: string): KartuPenugasan {
+function buatKartu(
+  penugasan: PenugasanBeranda,
+  hariIni: string,
+  terealisasiIds?: ReadonlySet<string>,
+): KartuPenugasan {
+  const st = statusPenugasan(penugasan, hariIni, terealisasiIds)
   return {
     id: penugasan.id,
     nama: penugasan.nama,
-    status: statusPenugasan(penugasan, hariIni),
-    ...progres(penugasan, hariIni),
+    status: st,
+    ...progres(penugasan, hariIni, st),
     tanggalRencanaSelesai: potongTanggal(penugasan.rencanaSelesai),
   }
 }
@@ -132,13 +260,14 @@ function buatKartu(penugasan: PenugasanBeranda, hariIni: string): KartuPenugasan
  */
 export function susunMenungguKeputusan(data: BerandaData, opsi: BerandaOpsi): PerluPerhatianItem[] {
   const peran = opsi.peran
-  if (!peran) return []
+  if (!peran && !opsi.pegawaiId && !opsi.employeeName) return []
   const logById = new Map<string, typeof data.log>()
   for (const entri of data.log) {
     const daftar = logById.get(entri.persetujuanId) ?? []
     daftar.push(entri)
     logById.set(entri.persetujuanId, daftar)
   }
+  const penugasanById = new Map(data.penugasan.map((item) => [item.id, item]))
 
   const hasil: PerluPerhatianItem[] = []
   for (const persetujuan of data.persetujuan) {
@@ -150,17 +279,27 @@ export function susunMenungguKeputusan(data: BerandaData, opsi: BerandaOpsi): Pe
       .filter((tahap) => tahap.persetujuanId === persetujuan.id)
       .sort((a, b) => a.urutan - b.urutan)
     const tahap = tahapAktif.find((item) => item.urutan === urutanAktif) ?? tahapAktif[0]
+    const penugasan = persetujuan.penugasanId ? penugasanById.get(persetujuan.penugasanId) : undefined
     // Superuser memiliki 10 aturan bawaan di tabel Akses Peran, sehingga
-    // berwenang pada semua tahap alur.
-    const untukSaya =
-      peran.bawaanSistem || (tahap ? (peran.gabunganIds ?? [peran.id]).includes(tahap.peranId) : false)
-    if (!untukSaya) continue
+    // berwenang pada semua tahap alur. Tahap yang diatur ke "Ketua Tim Penugasan"
+    // di Alur Persetujuan diarahkan ke Ketua Tim yang sedang aktif pada penugasan terkait.
+    const wewenang = wewenangTahapPersetujuan({
+      tahap,
+      peran,
+      penugasan,
+      pegawaiId: opsi.pegawaiId,
+      employeeName: opsi.employeeName,
+    })
+    if (!wewenang.boleh) continue
 
+    const labelTahapAktif = wewenang.adalahTahapKetuaTim
+      ? SPI_NAMA_TAHAP_KETUA_TIM
+      : (peran?.nama ?? tahap?.namaTahap ?? '—')
     hasil.push({
       id: `persetujuan-${persetujuan.id}`,
       bobot: 0,
       judul: persetujuan.judul,
-      keterangan: `Tahap aktif: ${peran.nama}`,
+      keterangan: `Tahap aktif: ${labelTahapAktif}`,
       tanggal: potongTanggal(persetujuan.tanggalDiajukan),
       status: status('menunggu', 'Menunggu', 'abu'),
       persetujuanId: persetujuan.id,
@@ -176,13 +315,14 @@ export function susunPerluPerhatian(data: BerandaData, opsi: BerandaOpsi): Perlu
   const hariIni = opsi.hariIni
   const hariKe14 = tambahHari(hariIni, HARI_DEKAT)
   const hariKe30 = tambahHari(hariIni, HARI_JAUH)
+  const terealisasiIds = penugasanTerealisasiIds(data.persetujuan)
   const hasil: PerluPerhatianItem[] = susunMenungguKeputusan(data, opsi)
 
   for (const penugasan of data.penugasan) {
     // Pakai status yang sama dengan kartu: penugasan selesai tidak dianggap
     // terlambat hanya karena tanggal rencananya sudah lewat. Penugasan belum
     // disetujui juga otomatis tersaring di sini.
-    if (statusPenugasan(penugasan, hariIni).kind !== 'terlambat') continue
+    if (statusPenugasan(penugasan, hariIni, terealisasiIds).kind !== 'terlambat') continue
     const rencana = potongTanggal(penugasan.rencanaSelesai)
     hasil.push({
       id: `penugasan-${penugasan.id}`,
@@ -269,7 +409,9 @@ export function susunPerluPerhatian(data: BerandaData, opsi: BerandaOpsi): Perlu
 }
 
 export function susunAktivitas(data: BerandaData): AktivitasItem[] {
-  const judulById = new Map(data.persetujuan.map((item) => [item.id, item.judul]))
+  const judulById = new Map(
+    data.persetujuan.map((item) => [item.id, item.judul.replace(/^\[Langkah:[^\]]+\]\s*/, '').trim() || item.judul]),
+  )
   const jenisById = new Map(data.persetujuan.map((item) => [item.id, NAMA_JENIS_DOKUMEN[item.jenisDokumen] ?? 'Persetujuan']))
   return data.log
     .map((entri) => ({
@@ -279,6 +421,8 @@ export function susunAktivitas(data: BerandaData): AktivitasItem[] {
       aksi: entri.keputusanLabel,
       judul: judulById.get(entri.persetujuanId) ?? 'Persetujuan',
       jenisDokumen: jenisById.get(entri.persetujuanId) ?? 'Persetujuan',
+      ...(entri.tahap && entri.tahap > 0 ? { tahap: entri.tahap } : {}),
+      ...(entri.catatan?.trim() ? { catatan: entri.catatan.trim() } : {}),
     }))
     .sort((a, b) => {
       const urut = b.tanggal.localeCompare(a.tanggal)
@@ -288,7 +432,8 @@ export function susunAktivitas(data: BerandaData): AktivitasItem[] {
 }
 
 export function susunBeranda(data: BerandaData, opsi: BerandaOpsi): BerandaViewModel {
-  const kartu = data.penugasan.map((penugasan) => buatKartu(penugasan, opsi.hariIni))
+  const terealisasiIds = penugasanTerealisasiIds(data.persetujuan)
+  const kartu = data.penugasan.map((penugasan) => buatKartu(penugasan, opsi.hariIni, terealisasiIds))
   const berjalan = kartu.filter((item) => item.status.kind === 'berjalan')
   const terlambat = kartu.filter((item) => item.status.kind === 'terlambat')
   const progres: ProgresPenugasanItem[] = data.penugasan

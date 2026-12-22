@@ -18,7 +18,8 @@
    "persetujuan": "edit",
    "alur": "",
    "prosedur": "",
-   "ai": "edit"
+   "ai": "edit",
+   "dataAkun": ""
   },
   "Auditor Pelaksana Audit": {
    "beranda": "lihat",
@@ -30,7 +31,8 @@
    "persetujuan": "edit",
    "alur": "",
    "prosedur": "",
-   "ai": "edit"
+   "ai": "edit",
+   "dataAkun": ""
   },
   "Kepala SPI": {
    "beranda": "lihat",
@@ -42,7 +44,8 @@
    "persetujuan": "edit",
    "alur": "edit",
    "prosedur": "",
-   "ai": ""
+   "ai": "",
+   "dataAkun": ""
   }
  },
  "pegawai": [],

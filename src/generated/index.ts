@@ -4,6 +4,7 @@
  */
 
 // Models
+export * as Asdp_asdp_spi_larangan_pengajusModel from './models/Asdp_asdp_spi_larangan_pengajusModel';
 export * as Asdp_spi_akses_peransModel from './models/Asdp_spi_akses_peransModel';
 export * as Asdp_spi_alur_tahapsModel from './models/Asdp_spi_alur_tahapsModel';
 export * as Asdp_spi_audit_universesModel from './models/Asdp_spi_audit_universesModel';
@@ -15,6 +16,7 @@ export * as Asdp_spi_komentarsModel from './models/Asdp_spi_komentarsModel';
 export * as Asdp_spi_langkahsModel from './models/Asdp_spi_langkahsModel';
 export * as Asdp_spi_log_aisModel from './models/Asdp_spi_log_aisModel';
 export * as Asdp_spi_pegawaisModel from './models/Asdp_spi_pegawaisModel';
+export * as Asdp_spi_penugasan_alursModel from './models/Asdp_spi_penugasan_alursModel';
 export * as Asdp_spi_penugasansModel from './models/Asdp_spi_penugasansModel';
 export * as Asdp_spi_peran_timsModel from './models/Asdp_spi_peran_timsModel';
 export * as Asdp_spi_peransModel from './models/Asdp_spi_peransModel';
@@ -39,6 +41,7 @@ export * as Cr123_pengaturanaksesberkasesModel from './models/Cr123_pengaturanak
 export * as Cr123_timsModel from './models/Cr123_timsModel';
 
 // Services
+export * from './services/Asdp_asdp_spi_larangan_pengajusService';
 export * from './services/Asdp_spi_akses_peransService';
 export * from './services/Asdp_spi_alur_tahapsService';
 export * from './services/Asdp_spi_audit_universesService';
@@ -50,6 +53,7 @@ export * from './services/Asdp_spi_komentarsService';
 export * from './services/Asdp_spi_langkahsService';
 export * from './services/Asdp_spi_log_aisService';
 export * from './services/Asdp_spi_pegawaisService';
+export * from './services/Asdp_spi_penugasan_alursService';
 export * from './services/Asdp_spi_penugasansService';
 export * from './services/Asdp_spi_peran_timsService';
 export * from './services/Asdp_spi_peransService';

@@ -1,10 +1,16 @@
 import type { FaseConfig } from './prosedurConfig'
+import { KUNCI_EXTEND_DEADLINE } from './penugasanExtend'
 import {
   SPI_KUNCI_UMUM,
+  SPI_NAMA_TAHAP_KETUA_TIM,
+  SPI_PERAN_KETUA_TIM_ID,
   type SpiApprovalPeran,
   type SpiApprovalRepository,
   type SpiApprovalScope,
   type SpiApprovalStep,
+  type SpiLaranganPengaju,
+  type SpiRole,
+  type SpiSalinanAlur,
   type SpiTemplateFase,
   type SpiTemplateLangkah,
   type SpiTemplateLangkahEdit,
@@ -28,6 +34,10 @@ export const SPI_JENIS_PENUGASAN = {
  * Alur persetujuan seluruhnya berasal dari `asdp_spi_alur_tahap`.
  * Tidak ada daftar penyetuju/urutan yang ditulis tetap di aplikasi.
  */
+/** Kunci blok alur Realisasi biaya (jenis dokumen Penugasan); tidak bentrok dengan alur persetujuan penugasan. */
+export const KUNCI_REALISASI_BIAYA = 'REALISASI_BIAYA'
+export { KUNCI_EXTEND_DEADLINE }
+
 export class SpiApprovalService {
   private readonly repo: SpiApprovalRepository
   private cached: SpiApprovalStep[] | null = null
@@ -38,7 +48,69 @@ export class SpiApprovalService {
 
   async load(force = false): Promise<void> {
     if (this.cached && !force) return
-    this.cached = await this.repo.load()
+    const [steps, larangan] = await Promise.all([this.repo.load(), this.muatLarangan()])
+    this.cached = steps
+    this.larangan = larangan
+  }
+
+  private larangan: SpiLaranganPengaju[] = []
+
+  /** Galat membaca larangan tidak boleh menghalangi alur persetujuan; daftar dianggap kosong. */
+  private async muatLarangan(): Promise<SpiLaranganPengaju[]> {
+    try {
+      return await this.repo.loadLarangan()
+    } catch {
+      return []
+    }
+  }
+  private peranSaatIni: Pick<SpiRole, 'id' | 'gabunganIds'> | null = null
+
+  /** Peran pengguna yang sedang aktif; dipakai untuk memeriksa larangan mengajukan. */
+  setPeranSaatIni(peran: Pick<SpiRole, 'id' | 'gabunganIds'> | null): void {
+    this.peranSaatIni = peran
+  }
+
+  laranganUntuk(jenisDokumen: number, kunciBlok: string = SPI_KUNCI_UMUM): SpiLaranganPengaju[] {
+    const kunci = kunciBlok || SPI_KUNCI_UMUM
+    return this.larangan.filter(
+      (item) => item.jenisDokumen === jenisDokumen && (item.kunciBlok || SPI_KUNCI_UMUM) === kunci,
+    )
+  }
+
+  async tambahLarangan(jenisDokumen: number, peranId: string, kunciBlok: string = SPI_KUNCI_UMUM): Promise<void> {
+    const kunci = kunciBlok || SPI_KUNCI_UMUM
+    if (this.laranganUntuk(jenisDokumen, kunci).some((item) => item.peranId === peranId)) return
+    await this.repo.createLarangan(jenisDokumen, peranId, kunci)
+    this.larangan = await this.repo.loadLarangan()
+  }
+
+  async hapusLarangan(id: string): Promise<void> {
+    await this.repo.deleteLarangan(id)
+    this.larangan = await this.repo.loadLarangan()
+  }
+
+  /**
+   * Peran (atau gabungan peran) boleh mengajukan kecuali semua peran miliknya
+   * ada di daftar larangan jenis dokumen itu. Tanpa peran aktif: tidak dibatasi.
+   */
+  bolehMengajukan(jenisDokumen: number, kunciBlok: string = SPI_KUNCI_UMUM): boolean {
+    const peran = this.peranSaatIni
+    if (!peran) return true
+    const ids = peran.gabunganIds && peran.gabunganIds.length > 0 ? peran.gabunganIds : [peran.id]
+    const dilarang = new Set(this.laranganUntuk(jenisDokumen, kunciBlok).map((item) => item.peranId))
+    return !ids.every((id) => dilarang.has(id))
+  }
+
+  laranganExtendDeadline(): SpiLaranganPengaju[] {
+    return this.laranganUntuk(SPI_JENIS_DOKUMEN.penugasan, KUNCI_EXTEND_DEADLINE)
+  }
+
+  async tambahLaranganExtendDeadline(peranId: string): Promise<void> {
+    await this.tambahLarangan(SPI_JENIS_DOKUMEN.penugasan, peranId, KUNCI_EXTEND_DEADLINE)
+  }
+
+  bolehMengajukanExtendDeadline(): boolean {
+    return this.bolehMengajukan(SPI_JENIS_DOKUMEN.penugasan, KUNCI_EXTEND_DEADLINE)
   }
 
   all(): SpiApprovalStep[] {
@@ -72,12 +144,14 @@ export class SpiApprovalService {
 
   /** Muat ulang alur, daftar peran, dan templat fase/langkah. */
   async loadAll(): Promise<void> {
-    const [steps, roles, template] = await Promise.all([
+    const [steps, larangan, roles, template] = await Promise.all([
       this.repo.load(),
+      this.muatLarangan(),
       this.repo.loadRoles(),
       this.repo.loadTemplate(),
     ])
     this.cached = steps
+    this.larangan = larangan
     this.rolesCache = roles
     this.fases = template.fases
     this.langkahs = template.langkahs
@@ -124,7 +198,9 @@ export class SpiApprovalService {
     for (let i = 0; i < peranIds.length; i += 1) {
       const row = existing[i]
       if (row) {
-        if (row.peranId !== peranIds[i]) await this.repo.updateStepRole(row.id, peranIds[i])
+        if (row.peranId !== peranIds[i]) {
+          await this.repo.updateStepRole(row.id, peranIds[i], { scope: { ...scope, kunciBlok }, urutan: i + 1 })
+        }
       } else {
         await this.repo.createStep({ ...scope, kunciBlok }, i + 1, peranIds[i])
       }
@@ -232,5 +308,142 @@ export class SpiApprovalService {
     }
     if (idFinal) await this.repo.setLaporanAkhir(idFinal, null)
     await this.afterTemplateChange()
+  }
+
+  private salinan = new Map<string, SpiSalinanAlur[]>()
+
+  /** Muat salinan alur milik satu penugasan (ada bila penugasan sudah pernah disetujui). */
+  async muatSalinan(penugasanId: string): Promise<void> {
+    try {
+      this.salinan.set(penugasanId, await this.repo.loadSalinanAlur(penugasanId))
+    } catch {
+      // Tanpa salinan, alur terbaru dipakai seperti sebelumnya.
+      this.salinan.set(penugasanId, [])
+    }
+  }
+
+  punyaSalinan(penugasanId: string): boolean {
+    return (this.salinan.get(penugasanId) ?? []).length > 0
+  }
+
+  /**
+   * Penugasan yang sudah disetujui tetapi belum punya salinan (disetujui sebelum fitur ini ada,
+   * atau penyimpanan salinan gagal) dibekukan dari alur yang berlaku saat ini. Tidak berbuat apa-apa
+   * bila alur Output langkah kosong, agar salinan tidak dibuat dari alur yang sudah dihapus.
+   */
+  async bekukanBilaBelum(penugasanId: string, jenisPenugasan: number): Promise<void> {
+    if (this.punyaSalinan(penugasanId)) return
+    await this.loadAll()
+    const adaAlur = this.all().some((step) => step.jenisDokumen === SPI_JENIS_DOKUMEN.outputLangkah)
+    if (!adaAlur) return
+    await this.bekukanAlurPenugasan(penugasanId, jenisPenugasan)
+  }
+
+  /**
+   * Bekukan alur Output langkah yang berlaku sekarang ke penugasan ini. Dipanggil saat
+   * penugasan disetujui agar perubahan Alur Persetujuan sesudahnya tidak memengaruhinya.
+   */
+  async bekukanAlurPenugasan(penugasanId: string, jenisPenugasan: number): Promise<void> {
+    const kunciSet = new Set<string>([SPI_KUNCI_UMUM])
+    for (const step of this.all()) {
+      if (step.jenisDokumen !== SPI_JENIS_DOKUMEN.outputLangkah) continue
+      if (step.jenisPenugasan !== null && step.jenisPenugasan !== jenisPenugasan) continue
+      kunciSet.add(step.kunciBlok || SPI_KUNCI_UMUM)
+    }
+    const baris: SpiSalinanAlur[] = []
+    for (const kunci of kunciSet) {
+      for (const step of this.flowForLangkah(jenisPenugasan, kunci)) {
+        baris.push({ jenisDokumen: SPI_JENIS_DOKUMEN.outputLangkah, kunciBlok: kunci, urutan: step.urutan, peranId: step.peranId })
+      }
+    }
+    await this.repo.simpanSalinanAlur(penugasanId, baris)
+    this.salinan.set(penugasanId, baris)
+  }
+
+  /** Alur Output langkah untuk satu langkah penugasan: salinan saat disetujui bila ada, selain itu alur terbaru. */
+  flowForLangkahPenugasan(penugasanId: string, jenisPenugasan: number, kunciBlok: string): SpiApprovalStep[] {
+    const salinan = this.salinan.get(penugasanId) ?? []
+    if (salinan.length > 0) {
+      const kunci = kunciBlok && kunciBlok !== '-' ? kunciBlok : SPI_KUNCI_UMUM
+      const pilih = (k: string) => salinan.filter((item) => item.kunciBlok === k).sort((a, b) => a.urutan - b.urutan)
+      const baris = pilih(kunci).length > 0 ? pilih(kunci) : pilih(SPI_KUNCI_UMUM)
+      if (baris.length > 0) {
+        const namaPeran = new Map(this.rolesCache.map((role) => [role.id, role.nama]))
+        return baris.map((item) => ({
+          id: `${penugasanId}:${item.kunciBlok}:${item.urutan}`,
+          namaAturan: '',
+          urutan: item.urutan,
+          jenisDokumen: item.jenisDokumen,
+          jenisPenugasan,
+          peranPenyetuju:
+            item.peranId === SPI_PERAN_KETUA_TIM_ID
+              ? SPI_NAMA_TAHAP_KETUA_TIM
+              : (namaPeran.get(item.peranId) ?? 'Peran tidak ditemukan'),
+          peranId: item.peranId,
+          kunciBlok: item.kunciBlok,
+        }))
+      }
+    }
+    return this.flowForLangkah(jenisPenugasan, kunciBlok)
+  }
+
+  /** Alur khusus Realisasi biaya per jenis penugasan: dokumen Penugasan dengan kunci blok tersendiri. */
+  flowRealisasiBiaya(jenisPenugasan: number): SpiApprovalStep[] {
+    return this.stepsInScope({
+      jenisDokumen: SPI_JENIS_DOKUMEN.penugasan,
+      jenisPenugasan,
+      kunciBlok: KUNCI_REALISASI_BIAYA,
+    })
+  }
+
+  /**
+   * Alur Prosedur Extend Deadline (berlaku untuk Extend deadline penugasan maupun langkah).
+   * Bila ada alur khusus untuk jenis penugasan tertentu, itu yang dipakai; selain itu alur umum.
+   */
+  flowExtendDeadline(jenisPenugasan?: number | null): SpiApprovalStep[] {
+    if (jenisPenugasan !== undefined && jenisPenugasan !== null) {
+      const khusus = this.stepsInScope({
+        jenisDokumen: SPI_JENIS_DOKUMEN.penugasan,
+        jenisPenugasan,
+        kunciBlok: KUNCI_EXTEND_DEADLINE,
+      })
+      if (khusus.length > 0) return khusus
+    }
+    return this.stepsInScope({
+      jenisDokumen: SPI_JENIS_DOKUMEN.penugasan,
+      jenisPenugasan: null,
+      kunciBlok: KUNCI_EXTEND_DEADLINE,
+    })
+  }
+
+  /**
+   * Alur Tindak lanjut temuan per jenis penugasan; bila tidak diatur khusus
+   * untuk jenis penugasan tersebut, memakai alur umum Tindak lanjut temuan.
+   */
+  flowTindakLanjut(jenisPenugasan: number): SpiApprovalStep[] {
+    const khusus = this.stepsInScope({
+      jenisDokumen: SPI_JENIS_DOKUMEN.tindakLanjutTemuan,
+      jenisPenugasan,
+      kunciBlok: SPI_KUNCI_UMUM,
+    })
+    if (khusus.length > 0) return khusus
+    return this.stepsInScope({
+      jenisDokumen: SPI_JENIS_DOKUMEN.tindakLanjutTemuan,
+      jenisPenugasan: null,
+      kunciBlok: SPI_KUNCI_UMUM,
+    })
+  }
+
+  flowForLangkah(jenisPenugasan: number, kunciBlok: string): SpiApprovalStep[] {
+    const kunci = kunciBlok && kunciBlok !== '-' ? kunciBlok : SPI_KUNCI_UMUM
+    const exact = this.stepsInScope({
+      jenisDokumen: SPI_JENIS_DOKUMEN.outputLangkah,
+      jenisPenugasan,
+      kunciBlok: kunci,
+    })
+    if (exact.length > 0) return exact
+
+    return this.flowFor(SPI_JENIS_DOKUMEN.outputLangkah, jenisPenugasan)
+      .filter((step) => (step.kunciBlok || SPI_KUNCI_UMUM) === SPI_KUNCI_UMUM)
   }
 }

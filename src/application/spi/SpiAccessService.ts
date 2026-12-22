@@ -25,7 +25,7 @@ export class SpiAccessService {
   private cached: {
     roles: SpiRole[]
     rules: SpiAccessRule[]
-    identitasPeran: { email: string; peranId: string; jabatanId?: string }[]
+    identitasPeran: { pegawaiId?: string; email: string; peranId: string; jabatanId?: string }[]
     jabatanPeran: { jabatanId: string; peranId: string }[]
   } | null = null
 
@@ -50,10 +50,12 @@ export class SpiAccessService {
   }
 
   /**
-   * Peran SPI aktif. Urutan: pemilih peran di UI (override sesi), lalu email/UPN
-   * di `asdp_spi_pegawai` (peran dari jabatan + peran tambahan), lalu jembatan
-   * peran lama. Nama yang tidak ada di tabel Peran tidak mendapat akses
-   * (deny by default).
+   * Peran SPI aktif. Urutan:
+   * 1) `preferredName` (bila diberikan pemanggil secara eksplisit),
+   * 2) pencocokan `user.employeeId` di `asdp_spi_pegawai` (peran dari jabatan + peran tambahan),
+   * 3) daftar peran efektif pada `user.roles` (sama dengan kolom Peran di Data Akun),
+   * 4) email/UPN di `asdp_spi_pegawai`,
+   * 5) jembatan peran lama (`ROLE_BRIDGE`).
    *
    * Bila pegawai punya banyak peran: Superuser/peran bawaan sistem menang;
    * selain itu dikembalikan peran gabungan dengan level tertinggi per halaman.
@@ -64,24 +66,48 @@ export class SpiAccessService {
       const chosen = roles.find((role) => role.nama === preferredName)
       if (chosen) return chosen
     }
-    const target = normalizeEmail(email)
-    if (target) {
-      const cocok = this.cached?.identitasPeran.find(
-        (item) => normalizeEmail(item.email) === target,
-      )
-      if (cocok) {
-        const ids = peranEfektifIds({
-          jabatanId: cocok.jabatanId,
-          tambahanId: cocok.peranId,
-          links: this.cached?.jabatanPeran ?? [],
-        })
-        const dimiliki = ids
-          .map((id) => roles.find((role) => role.id === id))
-          .filter((role): role is SpiRole => Boolean(role))
-        const gabungan = this.gabungkan(dimiliki)
-        if (gabungan) return gabungan
-      }
+
+    const resolveFromIdentitas = (
+      cocok: { pegawaiId?: string; email: string; peranId: string; jabatanId?: string } | undefined,
+    ): SpiRole | null => {
+      if (!cocok) return null
+      const ids = peranEfektifIds({
+        jabatanId: cocok.jabatanId,
+        tambahanId: cocok.peranId,
+        links: this.cached?.jabatanPeran ?? [],
+      })
+      const dimiliki = ids
+        .map((id) => roles.find((role) => role.id === id))
+        .filter((role): role is SpiRole => Boolean(role))
+      return this.gabungkan(dimiliki)
     }
+
+    const targetId = user.employeeId?.trim().toLowerCase()
+    if (targetId) {
+      const cocokById = this.cached?.identitasPeran.find(
+        (item) => item.pegawaiId?.trim().toLowerCase() === targetId,
+      )
+      const byId = resolveFromIdentitas(cocokById)
+      if (byId) return byId
+    }
+
+    if (user.roles && user.roles.length > 0) {
+      const dimiliki = user.roles
+        .map((nama) => roles.find((role) => role.nama === nama))
+        .filter((role): role is SpiRole => Boolean(role))
+      const gabungan = this.gabungkan(dimiliki)
+      if (gabungan) return gabungan
+    }
+
+    const targetEmail = normalizeEmail(email)
+    if (targetEmail) {
+      const cocokByEmail = this.cached?.identitasPeran.find(
+        (item) => normalizeEmail(item.email) === targetEmail,
+      )
+      const byEmail = resolveFromIdentitas(cocokByEmail)
+      if (byEmail) return byEmail
+    }
+
     const fallback = ROLE_BRIDGE[user.role] ?? user.role
     return roles.find((role) => role.nama === fallback) ?? null
   }
@@ -101,6 +127,7 @@ export class SpiAccessService {
 
   private levelFor(role: SpiRole | null, page: SpiPage): number {
     if (!role) return SPI_LEVEL.tidakAda
+    if (role.bawaanSistem) return SPI_LEVEL.ubah
     const ids = role.gabunganIds ?? [role.id]
     return (this.cached?.rules ?? [])
       .filter((item) => ids.includes(item.peranId) && item.halaman === page)

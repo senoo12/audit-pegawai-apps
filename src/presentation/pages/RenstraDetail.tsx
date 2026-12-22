@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Asdp_spi_renstrasasdp_spi_status as STATUS_RENSTRA,
 } from '../../generated/models/Asdp_spi_renstrasModel'
@@ -7,7 +7,18 @@ import {
   Asdp_spi_renstra_itemsasdp_spi_triwulan as TRIWULAN,
 } from '../../generated/models/Asdp_spi_renstra_itemsModel'
 import { hariIniJakarta } from '../../application/spi/berandaCalculator'
-import { spiDataService } from '../../infrastructure/container'
+import {
+  bacaBaselineRenstra,
+  formatCatatanPerubahan,
+  hapusBaselineRenstra,
+  hitungDiffRenstra,
+  ringkasanKosong,
+  simpanBaselineRenstra,
+} from '../../application/spi/perubahanTracker'
+import { SPI_JENIS_DOKUMEN } from '../../application/spi/SpiApprovalService'
+import { spiApprovalService, spiDataService } from '../../infrastructure/container'
+import { paginateItems } from '../components/pagination'
+import { TablePagination } from '../components/TablePagination'
 import type {
   AuditUniverseRecord,
   PenugasanRecord,
@@ -46,6 +57,7 @@ function messageOf(error: unknown): string {
 
 interface BarisUsulan {
   au: AuditUniverseRecord
+  jenisPenugasan: number
   triwulan: number
   hari: string
 }
@@ -85,6 +97,8 @@ export default function RenstraDetail({
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(8)
 
   const auById = useMemo(() => new Map(auditUniverse.map((au) => [au.id, au])), [auditUniverse])
   const penugasanByItem = useMemo(() => {
@@ -95,8 +109,26 @@ export default function RenstraDetail({
 
   const bisaUbahDaftar = canEdit && (renstra.status === STATUS_DRAF || renstra.status === STATUS_DITOLAK)
   const statusLabel = STATUS_RENSTRA[renstra.status as keyof typeof STATUS_RENSTRA] ?? '—'
+
+  useEffect(() => {
+    if (renstra.status === STATUS_DISETUJUI) hapusBaselineRenstra(renstra.id)
+  }, [renstra.id, renstra.status])
   const totalHari = items.reduce((sum, item) => sum + item.hariKerja, 0)
   const penyetuju = flow[0]?.peranPenyetuju ?? 'penyetuju'
+  const bolehMengajukan = spiApprovalService.bolehMengajukan(SPI_JENIS_DOKUMEN.renstra)
+
+  const orderedItems = useMemo(() => {
+    const counts = new Map<number, number>()
+    for (const grup of JENIS_GRUP) {
+      counts.set(grup.jenis, items.filter((item) => item.jenisPenugasan === grup.jenis).length)
+    }
+    return JENIS_GRUP.flatMap((grup) =>
+      items
+        .filter((item) => item.jenisPenugasan === grup.jenis)
+        .map((item) => ({ item, grupJudul: grup.judul, grupCount: counts.get(grup.jenis) ?? 0 })),
+    )
+  }, [items])
+  const pagedItems = useMemo(() => paginateItems(orderedItems, page, pageSize), [orderedItems, page, pageSize])
 
   const usulan = useMemo(() => {
     const dipakai = new Set(items.map((item) => item.auditUniverseId))
@@ -156,12 +188,12 @@ export default function RenstraDetail({
     void run(() => spiDataService.deleteRenstraItem(item.id))
   }
 
-  /** Tombol "Tambahkan terpilih" membuka form waktu dan alokasi; belum ada yang disimpan di sini. */
+  /** Tombol "Tambahkan terpilih" membuka form jenis, waktu, dan alokasi; belum ada yang disimpan di sini. */
   const bukaFormUsulan = () => {
     const terpilih = usulan.filter((au) => picked.has(au.id))
     if (terpilih.length === 0) return
     setUsulanError(null)
-    setUsulanForm(terpilih.map((au) => ({ au, triwulan: 10, hari: '30' })))
+    setUsulanForm(terpilih.map((au) => ({ au, jenisPenugasan: 10, triwulan: 10, hari: '30' })))
   }
 
   const ubahBarisUsulan = (id: string, perubahan: Partial<Omit<BarisUsulan, 'au'>>) =>
@@ -179,9 +211,10 @@ export default function RenstraDetail({
     }
     void run(async () => {
       for (const item of usulanForm) {
+        const labelJenis = JENIS_PENUGASAN[item.jenisPenugasan as keyof typeof JENIS_PENUGASAN] ?? 'Assurance'
         await spiDataService.createRenstraItem(renstra.id, {
-          judul: `Assurance ${item.au.namaObjek.toLowerCase()}`,
-          jenisPenugasan: 10,
+          judul: `${labelJenis} ${item.au.namaObjek.toLowerCase()}`,
+          jenisPenugasan: item.jenisPenugasan,
           triwulan: item.triwulan,
           hariKerja: Number(item.hari),
           auditUniverseId: item.au.id,
@@ -194,31 +227,35 @@ export default function RenstraDetail({
   }
 
   const ajukan = () => {
+    if (!bolehMengajukan) {
+      setError('Peran Anda tidak diizinkan mengajukan PKAIT (lihat Alur Persetujuan).')
+      return
+    }
     if (items.length === 0) {
       setError('Tambahkan minimal satu rencana sebelum diajukan.')
       return
     }
-    void run(() =>
-      spiDataService.ajukanRenstra({
+    const baseline = bacaBaselineRenstra(renstra.id)
+    const diff = baseline ? hitungDiffRenstra(baseline, items) : ringkasanKosong()
+    const catatan = diff.hasDiff ? formatCatatanPerubahan(diff) : undefined
+    void run(async () => {
+      await spiDataService.ajukanRenstra({
         renstraId: renstra.id,
-        judul: `Renstra Tahunan ${renstra.tahun}`,
+        judul: `PKAIT ${renstra.tahun}`,
         tanggal: hariIniJakarta(),
         pembuat: namaPeran || 'Pengaju',
+        catatan,
         tahap: flow.map((step) => ({ urutan: step.urutan, peranId: step.peranId, nama: step.peranPenyetuju })),
-      }),
-    )
+      })
+      simpanBaselineRenstra(renstra.id, items)
+    })
   }
 
   return (
     <div className="renstra-page">
-      <header className="renstra-head">
-        <h1>Renstra Tahunan</h1>
-        <p>Rencana audit tahunan per seksi. Setelah disetujui Kepala SPI, tiap rencana dijalankan menjadi penugasan.</p>
-      </header>
-
       <div className="renstra-dhead">
         <button type="button" className="renstra-btn renstra-btn--lg" onClick={onBack}>← Daftar tahun</button>
-        <h2>Renstra {renstra.tahun}</h2>
+        <h2>PKAIT {renstra.tahun}</h2>
         <span className={`renstra-badge ${STATUS_BADGE[renstra.status] ?? 'renstra-badge--draf'}`}>{statusLabel}</span>
         <div className="renstra-dhead__actions">
           {bisaUbahDaftar && (
@@ -229,7 +266,13 @@ export default function RenstraDetail({
               <button type="button" className="renstra-btn renstra-btn--lg" disabled={busy} onClick={bukaTambah}>
                 Tambah rencana
               </button>
-              <button type="button" className="renstra-new" disabled={busy} onClick={ajukan}>
+              <button
+                type="button"
+                className="renstra-new"
+                disabled={busy || !bolehMengajukan}
+                title={!bolehMengajukan ? 'Peran Anda tidak diizinkan mengajukan PKAIT' : undefined}
+                onClick={ajukan}
+              >
                 Ajukan ke {penyetuju}
               </button>
             </>
@@ -242,22 +285,24 @@ export default function RenstraDetail({
       {suggestOpen && (
         <section className="renstra-form renstra-form--col">
           <strong>Usulan objek audit (urut skor risiko tertinggi)</strong>
-          {usulan.length === 0 && <span className="renstra-muted">Semua objek Audit Universe sudah ada di Renstra ini.</span>}
-          {usulan.map((au) => (
-            <label key={au.id} className="renstra-check">
-              <input
-                type="checkbox"
-                checked={picked.has(au.id)}
-                onChange={(event) => {
-                  const next = new Set(picked)
-                  if (event.target.checked) next.add(au.id)
-                  else next.delete(au.id)
-                  setPicked(next)
-                }}
-              />
-              <span>{au.namaObjek} <small className="renstra-muted">{au.unitFungsi} · skor {au.skorRisiko ?? '-'}</small></span>
-            </label>
-          ))}
+          {usulan.length === 0 && <span className="renstra-muted">Semua objek Audit Universe sudah ada di PKAIT ini.</span>}
+          <div className="renstra-suggest-list">
+            {usulan.map((au) => (
+              <label key={au.id} className="renstra-check">
+                <input
+                  type="checkbox"
+                  checked={picked.has(au.id)}
+                  onChange={(event) => {
+                    const next = new Set(picked)
+                    if (event.target.checked) next.add(au.id)
+                    else next.delete(au.id)
+                    setPicked(next)
+                  }}
+                />
+                <span>{au.namaObjek} <small className="renstra-muted">{au.unitFungsi} · skor {au.skorRisiko ?? '-'}</small></span>
+              </label>
+            ))}
+          </div>
           <div>
             <button type="button" className="renstra-btn" disabled={busy || picked.size === 0} onClick={bukaFormUsulan}>
               Tambahkan terpilih ({picked.size})
@@ -284,6 +329,7 @@ export default function RenstraDetail({
       </div>
 
       <section className="renstra-table renstra-table--detail">
+        <div className="spi-table-scroll">
         <table>
           <thead>
             <tr>
@@ -291,78 +337,89 @@ export default function RenstraDetail({
             </tr>
           </thead>
           <tbody>
-            {JENIS_GRUP.map((grup) => {
-              const rows = items.filter((item) => item.jenisPenugasan === grup.jenis)
-              if (rows.length === 0) return null
+            {pagedItems.items.map(({ item, grupJudul, grupCount }, index) => {
+              const showGroup = index === 0 || pagedItems.items[index - 1].item.jenisPenugasan !== item.jenisPenugasan
+              const au = auById.get(item.auditUniverseId)
+              const risiko = au?.tingkatRisiko ? RISIKO_LABEL[au.tingkatRisiko] : undefined
+              const tugas = penugasanByItem.get(item.id)
               return [
-                <tr className="renstra-group" key={`g${grup.jenis}`}>
-                  <td colSpan={7}>{grup.judul} ({rows.length})</td>
+                showGroup && (
+                  <tr className="renstra-group" key={`g${item.jenisPenugasan}-${item.id}`}>
+                    <td colSpan={7}>{grupJudul} ({grupCount})</td>
+                  </tr>
+                ),
+                <tr key={item.id}>
+                  <td className="renstra-plan">{item.judul}</td>
+                  <td>
+                    {au ? (
+                      <>
+                        <div>{au.namaObjek}</div>
+                        <small className="renstra-muted">{au.unitFungsi}</small>
+                      </>
+                    ) : (
+                      <small className="renstra-muted">Tanpa objek (cadangan)</small>
+                    )}
+                  </td>
+                  <td>
+                    {risiko ? (
+                      <span className={`renstra-risk ${risiko.cls}`}>{risiko.label} · {au?.skorRisiko ?? '-'}</span>
+                    ) : '-'}
+                  </td>
+                  <td>{TRIWULAN[item.triwulan as keyof typeof TRIWULAN] ?? '—'}</td>
+                  <td>{item.hariKerja} hari</td>
+                  <td className="renstra-muted">
+                    {tugas
+                      ? tugas.nama
+                      : renstra.status === STATUS_DISETUJUI
+                        ? 'Belum ada penugasan'
+                        : 'Menunggu PKAIT disetujui'}
+                  </td>
+                  <td>
+                    {bisaUbahDaftar && (
+                      <div className="renstra-actions">
+                        <button type="button" className="renstra-btn" disabled={busy} onClick={() => bukaUbah(item)}>Ubah</button>
+                        {!tugas && (
+                          <button type="button" className="renstra-btn renstra-btn--danger" disabled={busy} onClick={() => hapus(item)}>Hapus</button>
+                        )}
+                      </div>
+                    )}
+                  </td>
                 </tr>,
-                ...rows.map((item) => {
-                  const au = auById.get(item.auditUniverseId)
-                  const risiko = au?.tingkatRisiko ? RISIKO_LABEL[au.tingkatRisiko] : undefined
-                  const tugas = penugasanByItem.get(item.id)
-                  return (
-                    <tr key={item.id}>
-                      <td className="renstra-plan">{item.judul}</td>
-                      <td>
-                        {au ? (
-                          <>
-                            <div>{au.namaObjek}</div>
-                            <small className="renstra-muted">{au.unitFungsi}</small>
-                          </>
-                        ) : (
-                          <small className="renstra-muted">Tanpa objek (cadangan)</small>
-                        )}
-                      </td>
-                      <td>
-                        {risiko ? (
-                          <span className={`renstra-risk ${risiko.cls}`}>{risiko.label} · {au?.skorRisiko ?? '-'}</span>
-                        ) : '-'}
-                      </td>
-                      <td>{TRIWULAN[item.triwulan as keyof typeof TRIWULAN] ?? '—'}</td>
-                      <td>{item.hariKerja} hari</td>
-                      <td className="renstra-muted">
-                        {tugas
-                          ? tugas.nama
-                          : renstra.status === STATUS_DISETUJUI
-                            ? 'Belum ada penugasan'
-                            : 'Menunggu Renstra disetujui'}
-                      </td>
-                      <td>
-                        {bisaUbahDaftar && (
-                          <div className="renstra-actions">
-                            <button type="button" className="renstra-btn" disabled={busy} onClick={() => bukaUbah(item)}>Ubah</button>
-                            {!tugas && (
-                              <button type="button" className="renstra-btn renstra-btn--danger" disabled={busy} onClick={() => hapus(item)}>Hapus</button>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                }),
               ]
             })}
             {items.length === 0 && (
-              <tr><td colSpan={7} className="renstra-empty">Renstra ini belum memiliki rencana.</td></tr>
+              <tr><td colSpan={7} className="renstra-empty">PKAIT ini belum memiliki rencana.</td></tr>
             )}
           </tbody>
         </table>
+        </div>
+        <TablePagination
+          totalItems={orderedItems.length}
+          page={pagedItems.safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="rencana audit"
+        />
       </section>
 
       {usulanForm && (
-        <div className="overlay" role="dialog" aria-modal="true" aria-label="Waktu dan alokasi rencana">
-          <div className="modal renstra-modal">
-            <h2>Waktu dan alokasi</h2>
+        <div className="overlay" role="dialog" aria-modal="true" aria-label="Jenis, waktu, dan alokasi rencana">
+          <div className="modal renstra-modal renstra-modal--usulan">
+            <h2>Jenis, waktu, dan alokasi</h2>
             <p className="renstra-muted">
-              Atur triwulan dan alokasi (hari-orang) tiap objek. Rencana baru ditambahkan ke Renstra setelah Anda
-              menyimpan.
+              Atur jenis penugasan, triwulan, dan alokasi (hari-orang) tiap objek. Rencana baru ditambahkan ke PKAIT
+              setelah Anda menyimpan.
             </p>
             {usulanForm.map((item) => (
               <div key={item.au.id} className="renstra-usulan-baris">
                 <strong>{item.au.namaObjek}</strong>
                 <small className="renstra-muted">{item.au.unitFungsi} · skor {item.au.skorRisiko ?? '-'}</small>
+                <label>Jenis penugasan
+                  <select value={item.jenisPenugasan} disabled={busy} onChange={(e) => ubahBarisUsulan(item.au.id, { jenisPenugasan: Number(e.target.value) })}>
+                    {Object.entries(JENIS_PENUGASAN).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
                 <label>Triwulan
                   <select value={item.triwulan} disabled={busy} onChange={(e) => ubahBarisUsulan(item.au.id, { triwulan: Number(e.target.value) })}>
                     {Object.entries(TRIWULAN).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

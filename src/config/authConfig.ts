@@ -8,7 +8,7 @@
  * pengecekan domain memakai konstanta ini agar tidak tersebar di banyak file.
  */
 export const ALLOWED_EMAIL_DOMAINS: readonly string[] = [
-  'asdp.co.id',
+  'asdp.id',
   'mhs.unj.ac.id',
 ]
 

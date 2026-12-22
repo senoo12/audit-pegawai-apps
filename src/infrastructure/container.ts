@@ -9,6 +9,7 @@ import { SpiAccessService } from '../application/spi/SpiAccessService'
 import { SpiApprovalService } from '../application/spi/SpiApprovalService'
 import { SpiDataService } from '../application/spi/SpiDataService'
 import { ProsedurConfigService } from '../application/spi/ProsedurConfigService'
+import { SpiResetDataService } from '../application/spi/SpiResetDataService'
 import { readCurrentUserContext } from './auth/powerAppsUserContext'
 import { DataverseAccountRepository } from './repositories/DataverseAccountRepository'
 import { DataverseBerandaRepository } from './repositories/DataverseBerandaRepository'
@@ -21,6 +22,7 @@ import { DataverseSpiApprovalRepository } from './repositories/DataverseSpiAppro
 import { DataverseSpiRepository } from './repositories/DataverseSpiRepository'
 import { DataverseSpiEmployeeAuthRepository } from './repositories/DataverseSpiEmployeeAuthRepository'
 import { DataverseSpiEmployeeAccountRepository } from './repositories/DataverseSpiEmployeeAccountRepository'
+import { DataverseSpiResetDataRepository } from './repositories/DataverseSpiResetDataRepository'
 
 /**
  * Composition root: satu tempat merangkai adapter Power Apps/Dataverse
@@ -59,3 +61,4 @@ export const spiApprovalService = new SpiApprovalService(new DataverseSpiApprova
 export const spiDataService = new SpiDataService(new DataverseSpiRepository())
 export const berandaService = new BerandaService(new DataverseBerandaRepository())
 export const prosedurConfigService = new ProsedurConfigService(spiAccessService, spiApprovalService, spiDataService)
+export const spiResetDataService = new SpiResetDataService(new DataverseSpiResetDataRepository())
