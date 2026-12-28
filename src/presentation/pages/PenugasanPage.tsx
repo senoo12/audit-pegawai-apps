@@ -61,6 +61,8 @@ interface PenugasanPageProps {
   onBukaRenstra?: () => void
   /** Langsung membuka detail penugasan ini (mis. dari halaman Berkas Audit). */
   awalDetailId?: string | null
+  /** Tab awal saat membuka detail penugasan (mis. dari Beranda untuk temuan). */
+  awalDetailTab?: 'penugasan' | 'prosedur' | 'temuan' | 'tindakLanjut' | null
   /** Nama peran pengguna, untuk menentukan peran default di tim penugasan baru. */
   namaPeran?: string
   /** Nama pegawai (employee name) pengguna yang sedang login. */
@@ -127,7 +129,14 @@ interface FormErrors {
   anggota?: string
 }
 
-export default function PenugasanPage({ canEdit, namaPeran = '', employeeName = '', onBukaRenstra, awalDetailId = null }: PenugasanPageProps) {
+export default function PenugasanPage({
+  canEdit,
+  namaPeran = '',
+  employeeName = '',
+  onBukaRenstra,
+  awalDetailId = null,
+  awalDetailTab = null,
+}: PenugasanPageProps) {
   const [records, setRecords] = useState<PenugasanRecord[]>([])
   /** id penugasan -> alasan belum bisa diselesaikan (null = boleh); belum ada entri = masih diperiksa. */
   const [alasanSelesai, setAlasanSelesai] = useState<Record<string, string | null>>({})
@@ -1103,6 +1112,7 @@ export default function PenugasanPage({ canEdit, namaPeran = '', employeeName = 
         <PenugasanDetail
           key={detail.id}
           penugasan={detail}
+          awalTab={awalDetailTab ?? undefined}
           pengajuan={pengajuanPenugasanAktif(detail.id)}
           pengajuanHapus={pengajuanHapusAktif(detail.id)}
           pengajuanExtend={pengajuanExtendAktif(detail.id)}

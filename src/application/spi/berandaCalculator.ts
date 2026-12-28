@@ -368,7 +368,7 @@ export function susunPerluPerhatian(data: BerandaData, opsi: BerandaOpsi): Perlu
         tanggal: target,
         status: status('terlambat', 'Terlambat', 'merah'),
         persetujuanId: null,
-        penugasanId: null,
+        penugasanId: temuan.penugasanId ?? null,
         temuanId: temuan.id,
         bisaUbah: false,
       })
@@ -381,7 +381,7 @@ export function susunPerluPerhatian(data: BerandaData, opsi: BerandaOpsi): Perlu
         tanggal: target,
         status: status('jatuhTempo', 'Jatuh tempo', 'biru'),
         persetujuanId: null,
-        penugasanId: null,
+        penugasanId: temuan.penugasanId ?? null,
         temuanId: temuan.id,
         bisaUbah: false,
       })
@@ -394,7 +394,7 @@ export function susunPerluPerhatian(data: BerandaData, opsi: BerandaOpsi): Perlu
         tanggal: target,
         status: status('jatuhTempo', 'Jatuh tempo', 'biru'),
         persetujuanId: null,
-        penugasanId: null,
+        penugasanId: temuan.penugasanId ?? null,
         temuanId: temuan.id,
         bisaUbah: false,
       })

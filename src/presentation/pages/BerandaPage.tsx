@@ -5,7 +5,7 @@ import {
   susunBeranda,
 } from '../../application/spi/berandaCalculator'
 import { susunDataGrafikBeranda } from '../../application/spi/berandaCharts'
-import { WARNA_STATUS, type BerandaData, type StatusInfo } from '../../application/spi/berandaTypes'
+import { WARNA_STATUS, type BerandaData, type PerluPerhatianItem, type StatusInfo } from '../../application/spi/berandaTypes'
 import type { SpiRole } from '../../application/spi/spiTypes'
 import { berandaService } from '../../infrastructure/container'
 import { BerandaCharts } from '../components/BerandaCharts'
@@ -20,6 +20,8 @@ interface BerandaPageProps {
   pegawaiId?: string | null
   employeeName?: string
   onMuatUlangAkses: () => void
+  onBukaPersetujuan?: (persetujuanId: string) => void
+  onBukaPenugasan?: (penugasanId: string, tab?: 'penugasan' | 'temuan') => void
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -60,6 +62,8 @@ export default function BerandaPage({
   pegawaiId,
   employeeName,
   onMuatUlangAkses,
+  onBukaPersetujuan,
+  onBukaPenugasan,
 }: BerandaPageProps) {
   const [data, setData] = useState<BerandaData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -164,6 +168,39 @@ export default function BerandaPage({
   const jumlahPerhatian = model.perluPerhatian.length + model.menungguKeputusan.length
   const jumlahPenugasan = model.berjalan.length + model.terlambat.length
 
+  const temuanPenugasanById = new Map(
+    (data?.temuan ?? []).filter((t) => t.penugasanId).map((t) => [t.id, t.penugasanId as string]),
+  )
+
+  const targetItemPerhatian = (
+    item: Pick<PerluPerhatianItem, 'persetujuanId' | 'penugasanId' | 'temuanId'>,
+  ): { aksi: () => void; judul: string } | null => {
+    if (item.persetujuanId) {
+      if (!onBukaPersetujuan) return null
+      return {
+        aksi: () => onBukaPersetujuan(item.persetujuanId as string),
+        judul: 'Buka pengajuan di halaman Persetujuan',
+      }
+    }
+    if (item.temuanId) {
+      if (!onBukaPenugasan) return null
+      const penugasanId = item.penugasanId ?? temuanPenugasanById.get(item.temuanId) ?? null
+      if (!penugasanId) return null
+      return {
+        aksi: () => onBukaPenugasan(penugasanId, 'temuan'),
+        judul: 'Buka tab Temuan pada detail penugasan',
+      }
+    }
+    if (item.penugasanId) {
+      if (!onBukaPenugasan) return null
+      return {
+        aksi: () => onBukaPenugasan(item.penugasanId as string, 'penugasan'),
+        judul: 'Buka detail penugasan',
+      }
+    }
+    return null
+  }
+
   return (
     <div className="beranda-page">
       <header className="beranda-heading">
@@ -242,19 +279,30 @@ export default function BerandaPage({
                 <p className="spi-empty">Tidak ada butir yang perlu perhatian.</p>
               ) : (
                 <ul className="beranda-daftar beranda-scroll">
-                  {model.perluPerhatian.map((item) => (
-                    <li key={item.id}>
-                      <div className="beranda-daftar__utama">
-                        <div>
-                          <strong>{item.judul}</strong>
-                          <div className="beranda-daftar__keterangan">
-                            {item.keterangan} · {formatTanggalIndonesia(item.tanggal)}
+                  {model.perluPerhatian.map((item) => {
+                    const target = targetItemPerhatian(item)
+                    return (
+                      <li key={item.id}>
+                        <div className="beranda-daftar__utama">
+                          <div>
+                            <strong>{item.judul}</strong>
+                            <div className="beranda-daftar__keterangan">
+                              {item.keterangan} · {formatTanggalIndonesia(item.tanggal)}
+                            </div>
                           </div>
+                          <button
+                            type="button"
+                            className="beranda-buka"
+                            disabled={!target}
+                            title={target ? target.judul : 'Tujuan tidak tersedia atau peran Anda tidak memiliki akses'}
+                            onClick={() => target?.aksi()}
+                          >
+                            Buka
+                          </button>
                         </div>
-                        <button type="button" className="beranda-buka">Buka</button>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
               {model.perluPerhatianSembunyi > 0 && (
@@ -271,19 +319,34 @@ export default function BerandaPage({
                 <p className="spi-empty">Tidak ada persetujuan yang menunggu peran Anda.</p>
               ) : (
                 <ul className="beranda-daftar beranda-scroll">
-                  {model.menungguKeputusan.map((item) => (
-                    <li key={item.id}>
-                      <div className="beranda-daftar__utama">
-                        <div>
-                          <strong>{item.judul}</strong>
-                          <div className="beranda-daftar__keterangan">
-                            {item.tahapAktif} · diajukan {formatTanggalIndonesia(item.tanggal)}
+                  {model.menungguKeputusan.map((item) => {
+                    const target = targetItemPerhatian(item)
+                    return (
+                      <li key={item.id}>
+                        <div className="beranda-daftar__utama">
+                          <div>
+                            <strong>{item.judul}</strong>
+                            <div className="beranda-daftar__keterangan">
+                              {item.tahapAktif} · diajukan {formatTanggalIndonesia(item.tanggal)}
+                            </div>
+                          </div>
+                          <div className="beranda-daftar__aksi">
+                            <Badge status={item.status} />
+                            {target && (
+                              <button
+                                type="button"
+                                className="beranda-buka"
+                                title={target.judul}
+                                onClick={target.aksi}
+                              >
+                                Buka
+                              </button>
+                            )}
                           </div>
                         </div>
-                        <Badge status={item.status} />
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </section>

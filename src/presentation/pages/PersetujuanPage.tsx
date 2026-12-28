@@ -54,6 +54,8 @@ interface PersetujuanPageProps {
   bisaUbahPersetujuan: boolean
   pegawaiId?: string | null
   employeeName?: string
+  /** Langsung membuka modal detail persetujuan ini (mis. dari Beranda). */
+  awalPersetujuanId?: string | null
 }
 
 type Tab = 'menunggu' | 'peran' | 'semua'
@@ -95,6 +97,7 @@ export default function PersetujuanPage({
   bisaUbahPersetujuan,
   pegawaiId,
   employeeName,
+  awalPersetujuanId = null,
 }: PersetujuanPageProps) {
   const [data, setData] = useState<BerandaData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -102,7 +105,7 @@ export default function PersetujuanPage({
   const [tab, setTab] = useState<Tab>('semua')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(7)
-  const [lihatId, setLihatId] = useState<string | null>(null)
+  const [lihatId, setLihatId] = useState<string | null>(awalPersetujuanId)
   const [catatan, setCatatan] = useState('')
   const [memutuskan, setMemutuskan] = useState(false)
   const [galatKeputusan, setGalatKeputusan] = useState<string | null>(null)

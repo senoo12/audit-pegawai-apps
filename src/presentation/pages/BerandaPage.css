@@ -160,6 +160,7 @@
 .beranda-daftar li { padding: 10px 16px; border-top: 1px solid rgba(43, 53, 107, 0.75); }
 .beranda-daftar__utama { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .beranda-daftar__utama strong { font-size: 13.5px; font-weight: 700; }
+.beranda-daftar__aksi { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .beranda-daftar__keterangan { margin-top: 2px; color: #aeb8dd; font-size: 12px; }
 
 .beranda-buka {
@@ -172,12 +173,17 @@
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
 }
-.beranda-buka:hover {
+.beranda-buka:hover:not(:disabled) {
   background: rgba(77, 198, 240, 0.24);
   border-color: #4dc6f0;
   color: #ffffff;
+}
+.beranda-buka:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .beranda-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }

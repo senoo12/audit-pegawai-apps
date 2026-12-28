@@ -182,10 +182,17 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
     void fetchRecords()
   }, [fetchRecords])
 
-  /** Id penugasan yang langsung dibuka di halaman Penugasan, dari halaman Berkas Audit atau Timeline. */
+  /** Id penugasan atau persetujuan yang langsung dibuka saat berpindah halaman. */
   const [fokusId, setFokusId] = useState<string | null>(null)
+  /** Tab awal pada Detail Penugasan bila dibuka dari Beranda (mis. tab temuan). */
+  const [fokusPenugasanTab, setFokusPenugasanTab] = useState<'penugasan' | 'temuan' | null>(null)
 
-  const navigate = (next: DashboardView, fokus: string | null = null) => {
+  const navigate = (
+    next: DashboardView,
+    fokus: string | null = null,
+    penugasanTab: 'penugasan' | 'temuan' | null = null,
+  ) => {
+    setFokusPenugasanTab(next === 'spi-penugasan' ? penugasanTab : null)
     if (next === view) {
       setFokusId(fokus)
       return
@@ -253,6 +260,16 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
             pegawaiId={effectiveUser.employeeId ?? null}
             employeeName={effectiveUser.employeeName ?? ''}
             onMuatUlangAkses={muatUlangAkses}
+            onBukaPersetujuan={
+              spiBisaLihat(SPI_PAGES.persetujuan)
+                ? (persetujuanId) => navigate('spi-persetujuan', persetujuanId)
+                : undefined
+            }
+            onBukaPenugasan={
+              spiBisaLihat(SPI_PAGES.penugasan)
+                ? (penugasanId, tab) => navigate('spi-penugasan', penugasanId, tab ?? 'penugasan')
+                : undefined
+            }
           />
         )
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Beranda.</div></div>
@@ -272,7 +289,17 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
 
     if (view === 'spi-penugasan') {
       return spiBisaLihat(SPI_PAGES.penugasan)
-        ? <PenugasanPage key={fokusId ?? 'daftar'} canEdit={spiBisaUbah(SPI_PAGES.penugasan)} namaPeran={spiRoleName ?? ''} employeeName={effectiveUser.employeeName ?? ''} onBukaRenstra={() => navigate('spi-renstra')} awalDetailId={fokusId} />
+        ? (
+          <PenugasanPage
+            key={`${fokusId ?? 'daftar'}-${fokusPenugasanTab ?? 'default'}`}
+            canEdit={spiBisaUbah(SPI_PAGES.penugasan)}
+            namaPeran={spiRoleName ?? ''}
+            employeeName={effectiveUser.employeeName ?? ''}
+            onBukaRenstra={() => navigate('spi-renstra')}
+            awalDetailId={fokusId}
+            awalDetailTab={fokusPenugasanTab}
+          />
+        )
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Penugasan.</div></div>
     }
 
@@ -296,11 +323,13 @@ export default function EmployeeDashboard({ user }: { user: AuthUser }) {
       return spiBisaLihat(SPI_PAGES.persetujuan)
         ? (
           <PersetujuanPage
+            key={fokusId ?? 'daftar'}
             peran={spiRole}
             roles={spiAccessService.roles()}
             bisaUbahPersetujuan={spiBisaUbah(SPI_PAGES.persetujuan)}
             pegawaiId={effectiveUser.employeeId ?? null}
             employeeName={effectiveUser.employeeName ?? ''}
+            awalPersetujuanId={fokusId}
           />
         )
         : <div className="page"><div className="alert alert-error">Peran ini tidak memiliki akses ke Persetujuan.</div></div>

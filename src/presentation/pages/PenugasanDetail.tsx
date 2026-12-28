@@ -119,6 +119,7 @@ type Modal =
 
 interface PenugasanDetailProps {
   penugasan: PenugasanRecord
+  awalTab?: 'penugasan' | 'prosedur' | 'temuan' | 'tindakLanjut'
   pengajuan: PersetujuanRingkas | null
   pengajuanHapus?: PersetujuanRingkas | null
   pengajuanExtend?: PersetujuanRingkas | null
@@ -143,6 +144,7 @@ interface PenugasanDetailProps {
 
 export default function PenugasanDetail({
   penugasan,
+  awalTab = 'penugasan',
   pengajuan,
   pengajuanHapus = null,
   pengajuanExtend = null,
@@ -176,7 +178,7 @@ export default function PenugasanDetail({
   /** Bukti realisasi biaya yang tersimpan; nama tidak ada di data penugasan sehingga diambil dari berkasnya. */
   const [buktiBiayaFile, setBuktiBiayaFile] = useState<{ nama: string; data: Uint8Array } | null>(null)
   const [biayaInput, setBiayaInput] = useState(() => (penugasan.biaya === null ? '' : String(penugasan.biaya)))
-  const [detailTab, setDetailTab] = useState<'penugasan' | 'prosedur' | 'temuan' | 'tindakLanjut'>('penugasan')
+  const [detailTab, setDetailTab] = useState<'penugasan' | 'prosedur' | 'temuan' | 'tindakLanjut'>(awalTab)
   const [dokumenProsedurTersimpan, setDokumenProsedurTersimpan] = useState(false)
   const [editorTindakLanjut, setEditorTindakLanjut] = useState<{
     key: string
@@ -1029,12 +1031,14 @@ export default function PenugasanDetail({
     || adaLangkahTerlambat
     || (Boolean(potongTanggal(penugasan.rencanaSelesai)) && potongTanggal(penugasan.rencanaSelesai) < hariIni)
   )
-  /** Output dapat diisi/diajukan saat penugasan disetujui dan langkah belum dalam proses atau selesai disetujui. */
+  /** Output dapat diisi/diajukan saat penugasan disetujui, belum di-extend, dan langkah belum dalam proses atau selesai disetujui. */
   const bisaKelolaOutput = (item: LangkahDetail) =>
     penugasan.statusPersetujuan === STATUS_DISETUJUI &&
+    !penugasanSudahDiExtend &&
     (!item.perluPersetujuan || item.statusPersetujuan === 0 || item.statusPersetujuan === 30)
-  /** Lampiran dan komentar hanya bergantung pada status penugasan, bukan status tiap langkah. */
-  const bisaLampiranKomentar = penugasan.statusPersetujuan === STATUS_DISETUJUI
+  /** Lampiran, output, dan komentar terkunci bila penugasan belum disetujui atau sudah selesai di-extend. */
+  const bisaBukaOutput = penugasan.statusPersetujuan === STATUS_DISETUJUI && !penugasanSudahDiExtend
+  const bisaLampiranKomentar = penugasan.statusPersetujuan === STATUS_DISETUJUI && !penugasanSudahDiExtend
   const pagedLangkah = paginateItems(langkah, pageLangkah, pageSizeLangkah)
   const pagedTemuan = paginateItems(temuan, pageTemuan, pageSizeTemuan)
   const pagedTindakLanjut = paginateItems(daftarTindakLanjut, pageTindakLanjut, pageSizeTindakLanjut)
@@ -1180,7 +1184,7 @@ export default function PenugasanDetail({
         <div className="renstra-form" role="status">
           <span>
             Penugasan ini sudah pernah di-extend sehingga deadline lama sudah mati/tergantikan oleh data penugasan baru hasil extend.
-            Tombol Extend deadline pada penugasan ini dinonaktifkan.
+            Tombol Extend deadline, Lampiran, Output, dan Komentar pada penugasan ini dinonaktifkan.
           </span>
         </div>
       )}
@@ -1455,12 +1459,36 @@ export default function PenugasanDetail({
                       {!qaNama && !item.penandaQa && <span className="renstra-muted">-</span>}
                     </td>
                     <td>
-                      <button type="button" className="renstra-btn" disabled={busy || !bisaLampiranKomentar} title={!bisaLampiranKomentar ? 'Penugasan harus disetujui terlebih dahulu' : undefined} onClick={() => { setFormError(null); setModal({ jenis: 'lampiran', langkahId: item.id }) }}>
+                      <button
+                        type="button"
+                        className="renstra-btn"
+                        disabled={busy || !bisaLampiranKomentar}
+                        title={
+                          penugasanSudahDiExtend
+                            ? 'Penugasan ini sudah di-extend; gunakan data penugasan baru hasil extend'
+                            : !bisaLampiranKomentar
+                              ? 'Penugasan harus disetujui terlebih dahulu'
+                              : undefined
+                        }
+                        onClick={() => { setFormError(null); setModal({ jenis: 'lampiran', langkahId: item.id }) }}
+                      >
                         Lampiran <span className="ps-tab__count">{item.lampiran.length}</span>
                       </button>
                     </td>
                     <td>
-                      <button type="button" className="renstra-btn" disabled={busy || penugasan.statusPersetujuan !== STATUS_DISETUJUI} title={penugasan.statusPersetujuan !== STATUS_DISETUJUI ? 'Penugasan harus disetujui terlebih dahulu' : undefined} onClick={() => { setFormError(null); setModal({ jenis: 'output', langkahId: item.id, ringkasan: item.ringkasanOutput }) }}>
+                      <button
+                        type="button"
+                        className="renstra-btn"
+                        disabled={busy || !bisaBukaOutput}
+                        title={
+                          penugasanSudahDiExtend
+                            ? 'Penugasan ini sudah di-extend; gunakan data penugasan baru hasil extend'
+                            : !bisaBukaOutput
+                              ? 'Penugasan harus disetujui terlebih dahulu'
+                              : undefined
+                        }
+                        onClick={() => { setFormError(null); setModal({ jenis: 'output', langkahId: item.id, ringkasan: item.ringkasanOutput }) }}
+                      >
                         Output <span className="ps-tab__count">{item.output.length}</span>
                       </button>
                       {item.perluPersetujuan && (() => {
@@ -1488,8 +1516,14 @@ export default function PenugasanDetail({
                                 type="button"
                                 className="renstra-btn"
                                 style={{ marginTop: 6 }}
-                                disabled={busy || penugasan.statusPersetujuan !== STATUS_DISETUJUI}
-                                title={penugasan.statusPersetujuan !== STATUS_DISETUJUI ? 'Penugasan harus disetujui terlebih dahulu' : undefined}
+                                disabled={busy || !bisaBukaOutput}
+                                title={
+                                  penugasanSudahDiExtend
+                                    ? 'Penugasan ini sudah di-extend; gunakan data penugasan baru hasil extend'
+                                    : !bisaBukaOutput
+                                      ? 'Penugasan harus disetujui terlebih dahulu'
+                                      : undefined
+                                }
                                 onClick={() => ajukanLangkah(item)}
                               >
                                 {ditolak ? 'Ajukan ulang' : 'Ajukan output'}
@@ -1511,7 +1545,19 @@ export default function PenugasanDetail({
                       })()}
                     </td>
                     <td>
-                      <button type="button" className="renstra-btn" disabled={!bisaLampiranKomentar} title={!bisaLampiranKomentar ? 'Penugasan harus disetujui terlebih dahulu' : undefined} onClick={() => { setFormError(null); setModal({ jenis: 'komentar', langkahId: item.id }) }}>
+                      <button
+                        type="button"
+                        className="renstra-btn"
+                        disabled={busy || !bisaLampiranKomentar}
+                        title={
+                          penugasanSudahDiExtend
+                            ? 'Penugasan ini sudah di-extend; gunakan data penugasan baru hasil extend'
+                            : !bisaLampiranKomentar
+                              ? 'Penugasan harus disetujui terlebih dahulu'
+                              : undefined
+                        }
+                        onClick={() => { setFormError(null); setModal({ jenis: 'komentar', langkahId: item.id }) }}
+                      >
                         Komentar <span className="ps-tab__count">{item.komentar.length}</span>
                       </button>
                     </td>
